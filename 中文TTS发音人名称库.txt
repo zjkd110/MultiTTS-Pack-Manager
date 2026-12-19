@@ -1,0 +1,1203 @@
+# 中文 TTS 发音人名称库（拼音 / 代号 -> 中文名）
+# 版本：6（2026-12-19，补音色/描述列；补讯飞在线发音人、豆包 3.0）
+# 格式：平台|拼音|中文名|代号|音色|描述（代号、音色、描述可选；代号可以是 Azure voice id、讯飞 vcn、腾讯音色 ID、火山 voice_type）
+# 说明：
+#   1. 同一个拼音在不同平台可能重名/不同名（如 xiaoyan：讯飞小燕、微软晓颜），所以本库按平台区分。
+#   2. 程序优先按“平台+代号”匹配，其次按“平台+拼音”匹配；平台没命中时，再采用全局唯一结果，有歧义不猜。
+#   3. 这是常用系统音色名称库，不是厂商完整商业音色清单；新音色可以按同样格式追加。
+#   4. 来源：微软 Azure Speech 语音列表、讯飞开放平台发音人文档、百度智能云语音合成/离线语音合成、
+#      阿里云智能语音交互、腾讯云语音合成、火山引擎语音合成、华为云、MiniMax、搜狗 TTS 公开音色页、
+#      DeepSeek TTS 文档与公开报道、UC 浏览器听书更新说明、起点读书 AI 朗读公开报道、
+#      番茄小说 AI 朗读公开报道、QQ阅读/讯飞朗读方案公开页、飞卢小说 AI 朗读公开页、小米 MiMo TTS 文档、
+#      阿里云百炼 Qwen-TTS 音色列表、商汤 SenseCore 语音合成文档、云知声发音人文档、
+#      思必驰 DUI 发音人列表、标贝科技公开音色页、魔音工坊公开声音库、
+#      海豚配音 / TTS Online 官网及 /flashsummary/voices 接口（2026-12-19 抓取，数字 voice_id）、
+#      豆包语音 / 火山引擎 3.0 音色列表（2026-11-27 更新）。
+
+# ---------- 微软 Azure ----------
+微软|xiaoxiao|晓晓|zh-CN-XiaoxiaoNeural|成年女声
+微软|xiaoxiao|晓晓|zh-CN-XiaoxiaoMultilingualNeural|成年女声
+微软|xiaochen|晓辰|zh-CN-XiaochenNeural|成年女声
+微软|xiaochen|晓辰|zh-CN-XiaochenMultilingualNeural|成年女声
+微软|xiaohan|晓涵|zh-CN-XiaohanNeural|成年女声
+微软|xiaomeng|晓梦|zh-CN-XiaomengNeural|成年女声
+微软|xiaomo|晓墨|zh-CN-XiaomoNeural|成年女声
+微软|xiaoqiu|晓秋|zh-CN-XiaoqiuNeural|成年女声
+微软|xiaorou|晓柔|zh-CN-XiaorouNeural|成年女声
+微软|xiaorui|晓睿|zh-CN-XiaoruiNeural|成年女声
+微软|xiaoshuang|晓双|zh-CN-XiaoshuangNeural|童年女声
+微软|xiaoyan|晓颜|zh-CN-XiaoyanNeural|成年女声
+微软|xiaoyou|晓悠|zh-CN-XiaoyouNeural|成年女声
+微软|xiaoyu|晓宇|zh-CN-XiaoyuMultilingualNeural|成年女声
+微软|xiaozhen|晓甄|zh-CN-XiaozhenNeural|成年女声
+微软|xiaoyi|晓伊|zh-CN-XiaoyiNeural|少女音
+微软|yunxi|云希|zh-CN-YunxiNeural|青年男声
+微软|yunjian|云健|zh-CN-YunjianNeural|成年男声
+微软|yunyang|云扬|zh-CN-YunyangNeural|成年男声
+微软|yunfeng|云枫|zh-CN-YunfengNeural|成年男声
+微软|yunhao|云皓|zh-CN-YunhaoNeural|成年男声
+微软|yunjie|云杰|zh-CN-YunjieNeural|成年男声
+微软|yunxia|云夏|zh-CN-YunxiaNeural|少年男声
+微软|yunye|云野|zh-CN-YunyeNeural|成年男声
+微软|yunze|云泽|zh-CN-YunzeNeural|成年男声
+微软|yunfan|云帆|zh-CN-YunfanMultilingualNeural|成年男声
+微软|yunyi|云逸|zh-CN-YunyiMultilingualNeural|成年男声
+微软|xiaotong|晓彤|wuu-CN-XiaotongNeural
+微软|yunzhe|云哲|wuu-CN-YunzheNeural
+微软|xiaomin|晓敏|yue-CN-XiaoMinNeural
+微软|yunsong|云松|yue-CN-YunSongNeural
+微软|yunqi|云奇|zh-CN-guangxi-YunqiNeural
+微软|yundeng|云登|zh-CN-henan-YundengNeural
+微软|xiaobei|小北|zh-CN-liaoning-XiaobeiNeural
+微软|yunbiao|云彪|zh-CN-liaoning-YunbiaoNeural
+微软|xiaoni|小妮|zh-CN-shaanxi-XiaoniNeural
+微软|yunxiang|云翔|zh-CN-shandong-YunxiangNeural
+
+# ---------- 讯飞 ----------
+讯飞|xiaoyan|小燕|x_xiaoyan
+讯飞|xiaofeng|小峰|x_xiaofeng
+讯飞|xiaomeng|小梦|x_xiaomeng
+讯飞|xiaoyuan|小媛|x_xiaoyuan
+讯飞|xiaoxi|小溪|x_xiaoxi
+讯飞|xiaoxue|小雪|x_xiaoxue
+讯飞|jiuxu|许久|x_jiuxu
+讯飞|xiaoqian|晓倩|x_xiaoqian
+讯飞|xiaorong|小蓉|x_xiaorong
+讯飞|xiaokun|小坤|x_xiaokun
+讯飞|xiaobin|小彬|x_xiaobin
+讯飞|xiaofang|芳芳|x_xiaofang
+讯飞|xiaolin|晓琳|x_xiaolin
+讯飞|yifeng|一峰|x_yifeng
+讯飞|chongchong|虫虫|x_chongchong
+讯飞|nannan|楠楠|x_nannan
+讯飞|jiajia|嘉嘉|x_jiajia
+讯飞|xiaoyu|小宇|x_xiaoyu
+讯飞|xiaoyan|小燕|xiaoyan|成年女声|青年女声
+讯飞|xiaofeng|小峰|xiaofeng|成年男声|青年男声
+讯飞|xiaomeng|小梦|xiaomeng
+讯飞|xiaoyuan|小媛|xiaoyuan|成年女声|青年女声
+讯飞|xiaoxi|小溪|xiaoxi|成年男声|青年男声
+讯飞|xiaoxue|小雪|xiaoxue|成年女声|青年女声
+讯飞|jiuxu|许久|jiuxu
+讯飞|xiaoqian|晓倩|xiaoqian
+讯飞|xiaorong|小蓉|xiaorong
+讯飞|xiaokun|小坤|xiaokun
+讯飞|xiaobin|小彬|xiaobin|成年男声|青年男声
+讯飞|xiaofang|芳芳|xiaofang|成年女声|青年女声
+讯飞|xiaolin|晓琳|xiaolin
+讯飞|yifeng|一峰|yifeng|成年男声|稳重磁性
+讯飞|chongchong|虫虫|chongchong
+讯飞|nannan|楠楠|nannan|成年女声|呆萌可爱
+讯飞|jiajia|嘉嘉|jiajia
+讯飞|xiaoyu|小宇|xiaoyu|成年男声|稳重磁性
+讯飞|xiaoyan|小研|vixy
+讯飞|vixq|小晓|vixq
+讯飞|xiaoli|小莉|vixl
+讯飞|nannan|楠楠|vinn
+讯飞|laosun|老孙|vils
+讯飞|xiaoxin|小新|vixx
+讯飞|xiaorong|小蓉|vixr
+讯飞|xiaomei|小梅|vixm
+讯飞|xiaoyun|小芸|vixyun
+讯飞|lingxiaoxuan|聆小璇|x4_lingxiaoxuan_oral|成年女声|温柔开朗、可爱甜美
+讯飞|lingxiaoyue|聆小玥|x4_lingxiaoyue_oral|成年女声|温柔甜美、亲切温和
+讯飞|lingxiaolu|聆小鹿|x4_lingxiaolu_oral
+讯飞|lingxiaoshan|聆小珊|x4_lingxiaoshan_oral|成年女声|温柔活泼、亲切温和
+讯飞|lingxiaoyu|聆小瑜|x4_lingxiaoyu_oral|成年女声|温柔知性、温柔多变
+讯飞|lingyixuan|聆以轩|x4_lingyixuan_oral
+讯飞|lingyichen|聆以辰|x4_lingyichen_oral
+讯飞|linglaowang|聆老王|x4_linglaowang_oral
+讯飞|linglaoli|聆老李|x4_linglaoli_oral
+讯飞|lingxiaomei|聆小美|x4_lingxiaomei_oral
+讯飞|lingxiaoxi|聆小溪|x4_lingxiaoxi_oral
+讯飞|haiyanglaoshi|海洋老师|haiyanglaoshi|成年男声|稳重磁性、教育培训
+讯飞|susulaoshi|苏苏老师|susulaoshi|成年女声|成熟知性、教育培训
+讯飞|xinya|欣雅|xinya|成年女声|成熟知性、新闻资讯
+讯飞|langxiao|朗霄|langxiao|成年男声|稳重磁性、资讯解读
+讯飞|yaxin|雅昕|yating|成年女声|成熟知性、自然流畅
+讯飞|mingleilaoshi|明磊老师|mingleilaoshi|成年男声|稳重磁性、教育培训
+讯飞|muzilaoshi|木子老师|muzilaoshi|成年女声|温柔甜美、教育培训
+讯飞|xiaohualaoshi|晓华老师|xiaohualaoshi|成年女声|成熟知性、教育培训
+讯飞|bazong|霸总|bazong|成年男声|稳重磁性、娱乐
+讯飞|lingyouyou|聆佑佑|lingyouyou|童年女声|乖巧懂事、呆萌可爱、超拟人
+讯飞|xinyue|欣悦|xinyue|成年女声|激情力度、自然流畅
+讯飞|feidiege|飞碟哥|feidiege|成年男声|诙谐幽默、广告营销
+讯飞|lingfeihao|聆飞皓|lingfeihao|成年男声|激情力度、广告营销
+讯飞|xiaojun|小俊|xiaojun|成年男声|激情力度、广告营销
+讯飞|yihang|一航|yihang|成年男声|激情力度、影视解说
+讯飞|linmeimei|林妹妹|linmeimei|成年女声|温柔甜美、影视动漫
+讯飞|taiyi|太乙|taiyi|成年男声|诙谐幽默、影视动漫
+讯飞|guzhuangjie|古装姐|guzhuangjie|成年女声|自然流畅、角色演绎
+讯飞|tianming|天明|tianming|成年男声|稳重磁性、诙谐幽默
+讯飞|yege|野哥|yege|成年男声|诙谐幽默、游戏解说
+讯飞|yuening|悦宁|yuening|成年女声|年轻时尚、饱满活泼
+讯飞|qiming|启铭|qiming|成年男声|激情力度、年轻时尚
+讯飞|lingxiaotang|聆小糖|lingxiaotang|成年女声|温柔甜美、语音助手
+讯飞|lingyuyan|聆玉言|lingyuyan|成年女声|成熟知性、超拟人；成熟知性、温暖治愈
+讯飞|guanshan|关山|guanshan|成年男声|大气浑厚、情景解说
+讯飞|lingfeihong|聆飞泓|lingfeihong|成年男声|大气浑厚 、情景解说；大气浑厚、情景解说
+讯飞|xiaoyaoshiren|逍遥诗人|xiaoyaoshiren|成年男声|大气浑厚、有声阅读
+讯飞|wumeijie|妩媚姐|wumeijie|成年女声|成熟知性、影视娱乐
+讯飞|sunhanhou|孙憨厚|sunhanhou|成年男声|稳重磁性、憨厚大叔
+讯飞|dongbeixiaobei|东北小北|dongbeixiaobei|成年女声|诙谐幽默、淳朴方言
+讯飞|zhoulaohu|周老狐|zhoulaohu|成年男声|沉稳内敛、故事解说
+讯飞|liukangtai|刘康泰|liukangtai|成年男声|亲切温和、自然流畅
+讯飞|wangdama|王大妈|wangdama|成年女声|亲切温和、广告营销
+讯飞|liwanqiu|李婉秋|liwanqiu|成年女声|慈祥温柔、亲切温和
+讯飞|wangdaye|王大爷|wangdaye|成年男声|稳重磁性、广告营销
+讯飞|shufen|淑芬|shufen|成年女声|成熟知性、科普分享
+讯飞|lingfeiyi|聆飞逸|lingfeiyi|成年男声|自然流畅、超拟人；自然流畅、青春温暖
+讯飞|yaqin|雅琴|yaqin|成年女声|成熟知性、新闻资讯
+讯飞|zhangputong|张普通|zhangputong|成年男声|自然流畅、视频解说
+讯飞|lingxiaoqi|聆小琪|lingxiaoqi|成年女声|温柔甜美、超拟人
+讯飞|lingxiaoyue|聆小玥|lingxiaoyue|成年女声|温柔甜美、亲切温和
+讯飞|lingxiaoxuan|聆小璇|lingxiaoxuan|成年女声|可爱甜美、超拟人；温柔开朗、可爱甜美
+讯飞|youyou|优优|youyou|成年女声|调皮活泼、温柔甜美
+讯飞|lingxiaoli|聆小璃|lingxiaoli|成年女声|温柔甜美、超拟人
+讯飞|wuxiaopi|吴小痞|wuxiaopi|成年男声|热情开郎、年轻时尚
+讯飞|tianjinzijin|天津子津|tianjinzijin|成年男声|饱满活泼、诙谐幽默
+讯飞|dongbeiziyang|东北子阳|dongbeiziyang|成年男声|诙谐幽默、淳朴方言
+讯飞|lingyuzhao|聆玉昭|lingyuzhao|成年女声|温柔甜美、超拟人
+讯飞|mahuopo|马活泼|mahuopo|成年男声|阳光活泼、青春爽郎
+讯飞|lanwenrou|兰温柔|lanwenrou|成年女声|亲切温和、温柔细腻
+讯飞|ningning|宁宁|ningning_16|童年男声|呆萌可爱
+讯飞|chuge|楚哥|chuge|青年男声|年轻时尚
+讯飞|lingfeihan|聆飞瀚|lingfeihan|成年男声|大气浑厚
+讯飞|xiaofang|小芳|xiaofang|童年女声|可爱甜美
+讯飞|lingxiaolan|聆小岚|lingxiaolan|青年女声|温柔甜美
+讯飞|yuexiaoni|悦小妮|yuexiaoni|青年女声|可爱甜美
+讯飞|lingxiaoshan|聆小珊|lingxiaoshan|成年女声|温柔活泼、亲切温和
+讯飞|lingxiaoyu|聆小瑜|lingxiaoyu|成年女声|温柔甜美；温柔知性、温柔多变
+讯飞|lingfeizhe|聆飞哲|lingfeizhe|成年男声|年轻时尚、温柔暖男
+讯飞|lingxiaoyao|聆小瑶|lingxiaoyao|成年女声|温柔甜美
+讯飞|lingfeichen|聆飞晨|lingfeichen|成年男声|青春温暖、年轻时尚
+讯飞|lingxiaoying|聆小璎|lingxiaoying|成年女声|温柔甜美
+讯飞|lingfeiyuan|聆飞远|lingfeiyuan|成年男声|饱满活泼
+讯飞|lingxiaowan|聆小琬|lingxiaowan|成年女声|温柔时尚、可爱甜美
+讯飞|lingxiaolu|聆小璐|lingxiaolu|成年女声|温柔甜美、温柔活泼、亲切自然
+讯飞|lingmingze|聆明泽|mingze|成年男声|亲切温和
+讯飞|xinyao|欣瑶|xinyao|成年女声|亲切温和、自然流畅
+讯飞|asen|阿森|asen|成年男声|年轻时尚
+讯飞|chaoge|超哥|chaoge|成年男声|饱满活泼
+讯飞|xiaolu|小露|xiaolu|成年女声|可爱甜美
+讯飞|haoyu|皓宇|haoyu|成年男声|饱满活泼
+讯飞|guhui|顾辉|guhui|成年男声|稳重磁性
+讯飞|xiaojuan|小娟|xiaojuan|成年女声|成熟知性
+讯飞|nuonuo|诺诺|nuonuo|成年女声|亲切温和
+讯飞|jiaxin|嘉欣|jiaxin|成年女声|激情力度
+讯飞|xiaoguo|小果|xiaoguo|成年女声|成熟知性
+讯飞|xihan|希涵|xihan|成年女声|饱满活泼
+讯飞|shuige|水哥|shuige|成年男声|稳重磁性
+讯飞|xiaowan|小晚|xiaowan|成年女声|轻声耳语
+讯飞|dasheng|大圣|dasheng|成年男声|诙谐幽默
+讯飞|yifei|一菲|yifei|成年女声|温柔甜美
+讯飞|guange|管哥|guange|成年男声|稳重磁性
+讯飞|xiaozhong|小钟|xiaozhong|成年男声|稳重磁性
+讯飞|xiaopeng|小鹏|xiaopeng|成年男声|稳重磁性
+讯飞|qianxue|千雪|qianxue|成年女声|亲切温和
+讯飞|xiaoying|小英|xiaoying|成年女声|成熟知性
+讯飞|qige|七哥|qige|成年男声|年轻时尚
+讯飞|xiaoya|小雅|xiaoya|成年女声|亲切温和
+讯飞|doudou|豆豆|doudou|童年男声|呆萌可爱
+讯飞|xuange|宣哥|xuange|成年男声|大气浑厚
+讯飞|chengdubaoer|成都宝儿|chengdubaoer|成年女声|方言
+讯飞|suzhouxiaoxi|苏州小曦|suzhousuxiaoxi|成年女声|方言
+讯飞|hefeiziqin|合肥子沁|hefeiziqin|成年女声|方言
+讯飞|shanghairuanling|上海阮灵|shanghairuanling|成年女声|方言
+讯飞|ningning|宁宁|ningning|童年男声|呆萌可爱
+讯飞|xiaoyang|小洋|xiaoyang|成年男声|大气浑厚
+讯飞|xiaoshi|小师|xiaoshi|成年女声|温柔甜美
+讯飞|xiaoxuan|小璇|xiaoxuan|成年女声|温柔甜美
+讯飞|tiange|天哥|tiange|成年男声|大气浑厚
+讯飞|gangge|刚哥|gangge|成年男声|稳重磁性
+讯飞|baihexianzi|百合仙子|baihexianzi|成年女声|成熟知性
+讯飞|huishu|辉叔|huishu|成年男声|稳重磁性
+讯飞|laoma|老马|laoma|成年男声|稳重磁性
+讯飞|xiaohua|小华|xiaohua|成年男声|稳重磁性
+讯飞|yaoyao|瑶瑶|yaoyao|成年女声|温柔甜美
+讯飞|lingjiejie|玲姐姐|lingjiejie|成年女声|温柔甜美、模仿
+讯飞|weixiangzhu|韦香主|weixiangzhu|成年男声|稳重磁性
+讯飞|chengcheng|程程|chengcheng|成年女声|激情力度
+讯飞|xiaonan|小南|xiaonan|成年女声|亲切温和
+讯飞|xiaotaowan|小桃丸|xiaotaowan|成年女声|可爱甜美、模仿
+讯飞|mengxiaoxin|萌小新|mengxiaoxin|童年男声|呆萌可爱、模仿
+讯飞|xiaoguang|小光|xiaoguang|成年男声|年轻时尚
+讯飞|xiaoxue|小薛|xiaoxue|成年女声|饱满活泼
+讯飞|baoge|宝哥|baoge|成年男声|诙谐幽默、模仿
+讯飞|neimengxiaobao|内蒙小包|neimengxiaobao|成年男声|方言
+讯飞|hefeixiaofei|合肥小肥|hefeixiaofei|成年男声|方言
+讯飞|yueyuxiaoyue|粤语小月|yueyuxiaoyue|成年女声|方言
+讯飞|hubeixiaowang|湖北小王|hubeixiaowang|成年男声|方言
+讯飞|shandongxiaodong|山东小东|shandongxiaodong|成年女声|方言
+讯飞|dongbeixiaoqian|东北晓倩|dongbeixiaoqian|成年女声|方言
+讯飞|hunanxiaoqiang|湖南小强|hunanxiaoqiang|成年男声|方言
+讯飞|henanxiaokun|河南小坤|henanxiaokun|成年男声|方言
+讯飞|sichuanxiaorong|四川小蓉|sichuanxiaorong|成年女声|方言
+讯飞|shanxixiaoying|陕西小莹|shanxixiaoying|成年女声|方言
+讯飞|taiwanyuer|台湾玉儿|taiwanyuer|成年女声|方言
+讯飞|guangdongxiaomei|广东小梅|guangdongxiaomei|成年女声|方言
+讯飞|lingxiaoyun|聆小芸|lingxiaoyun|成年女声|成熟知性、年轻时尚
+讯飞|lingxiaozhen|聆小瑧|lingxiaozhen|成年女声|温柔甜美
+讯飞|lingbosong|聆伯松|lingbosong|成年男声|老年男声、反派老人，稳重磁性
+讯飞|lingwanwan|聆万万|lingwanwan|童年男声|可爱男童
+讯飞|jingyi|静怡|jingyi|成年女声|可爱甜美
+讯飞|siting|思婷|siting|成年女声|温柔甜美
+讯飞|ziru|子茹|ziru|成年女声|解说女声
+讯飞|ziyou|子悠|ziyou|成年女声|温柔甜美
+讯飞|xiuying|秀英|xiuying|成年男声|成熟知性
+讯飞|guihuashen|桂花婶|guihuashen|成年女声|成熟女声
+讯飞|xiaohan|晓晗|xiaohan|成年女声|温柔甜美
+讯飞|yuxiaomei|娱小妹|yuxiaomei|成年女声|可爱活泼
+讯飞|zichao|子超|zichao|成年男声|年轻时尚
+讯飞|zixuan|子轩|zixuan|成年男声|年轻时尚
+讯飞|xuange|宣哥|xuange_16|成年男声|大气浑厚
+讯飞|xiaoyang|小洋|xiaoyang_16|成年男声|大气浑厚
+讯飞|duange|段哥|duange|成年男声|饱满活泼
+讯飞|henanlaoqiu|河南老丘|henanlaoqiu|成年男声|方言
+讯飞|ziwen|子雯|ziwen|成年女声|台湾女声
+讯飞|tianming|天明|tianming_16|成年男声|亲切温和
+讯飞|xiaoxuan|小璇|xiaoxuan_16|成年女声|温柔甜美
+讯飞|xiaopeng|小鹏|xiaopeng_16|成年男声|稳重磁性
+讯飞|xiaolu|小露|xiaolu_16|成年女声|可爱甜美
+讯飞|chaoge|超哥|chaoge_16|成年男声|自然流畅
+讯飞|yege|野哥|yege_16|成年男声|诙谐幽默
+讯飞|xiaojun|小俊|xiaojun_16|成年男声|激情力度
+讯飞|xiaoguo|小果|xiaoguo_16|成年女声|成熟知性
+讯飞|shuige|水哥|shuige_16|成年男声|稳重磁性
+讯飞|xiaoyuan|小媛|xiaoyuan_16|成年女声|亲切温和
+讯飞|xiaojuan|小娟|xiaojuan_16|成年女声|成熟知性
+讯飞|feidiege|飞碟哥|feidiege_16|成年男声|诙谐幽默
+讯飞|xiaowan|小晚|xiaowan_16|成年女声|诙谐幽默
+讯飞|yifei|一菲|yifei_16|成年女声|温柔甜美
+讯飞|guange|管哥|guange_16|成年男声|稳重磁性
+讯飞|qianxue|千雪|qianxue_16|成年女声|亲切温和
+讯飞|xiaoying|小英|xiaoying_16|成年女声|成熟知性
+讯飞|yifeng|一峰|yifeng_16|成年男声|稳重磁性
+讯飞|xiaofang|小芳|xiaofang_16|童年女声|呆萌可爱
+讯飞|qige|七哥|qige_16|成年男声|自然流畅
+讯飞|xiaoyan|晓燕|xiaoyan_16|成年女声|亲切温和
+讯飞|xiaoya|小雅|xiaoya_16|成年女声|亲切温和
+讯飞|suzhouxiaoxi|苏州小曦|suzhousuxiaoxi_16|成年女声|方言
+讯飞|xiaoshi|小师|xiaoshi_16|成年女声|温柔甜美
+讯飞|lingxiaoyun|聆小芸|yujielingxiaoyun|成年女声|成熟知性、年轻时尚
+讯飞|xiaotian|小恬|xiaotian|成年女声|温柔甜美
+讯飞|asen|阿森|asen_16|成年男声|年轻时尚
+讯飞|mingyu|明宇|mingyu|成年男声|激情力度
+讯飞|xiaowen|萧文|xiaowen|成年男声|年轻时尚
+讯飞|haoshu|豪叔|haoshu|成年男声|稳重磁性
+讯飞|ziyun|子韫|ziyun|成年女声|亲切温和、粤语
+讯飞|xiaoxue|小薛|xiaoxue_16|成年女声|年轻时尚
+讯飞|gangge|刚哥|gangge_16|成年男声|稳重磁性
+讯飞|xiaotaowan|小桃丸|xiaotaowan_16|成年女声|呆萌可爱
+讯飞|weixiangzhu|韦香主|weixiangzhu_16|成年男声|稳重磁性
+讯飞|jieshuoziru|解说子茹|jieshuoziru|成年女声|亲切温和
+讯飞|waiguoren|歪果仁|waiguorenjiangzhongwen|成年男声|诙谐幽默
+讯飞|mengxiaoxin|萌小新|mengxiaoxin_16|童年男声|呆萌可爱
+讯飞|waiguorenjiangzhongwen|歪果仁讲中文|waiguoren|成年男声|诙谐幽默
+讯飞|dahuilang|大灰狼|dahuilang|童年男声|儿童故事
+讯飞|xiaoaixiaoshuo|小艾（小说）|xiaoai_Novel|成年女声|小说女声
+讯飞|xiaoyaozi|逍遥子|xiaohou|老年男声|老年男声
+讯飞|xiaopei|小佩|xiaopei|成年女声|青年女声
+讯飞|xiaoquan|小泉|xiaoquan|成年男声|青年男声
+讯飞|xiaowei|小薇|xiaowei|成年女声|青年女声
+讯飞|xiaozhang|小张|xiaozhang|成年男声|青年男声
+讯飞|yiping|一萍|yiping|成年女声|青年女声
+讯飞|yuanye|原野|yuanye|成年男声|青年男声
+
+# ---------- 百度 ----------
+百度|duxiaomei|度小美|0|成年女声
+百度|duxiaoyu|度小宇|1|成年男声
+百度|duxiaoyao|度逍遥|3|成年男声
+百度|duyaya|度丫丫|4|童年女声
+百度|dubowen|度博文|106|成年男声
+百度|duxiaotong|度小童|110|童年男声|度小童
+百度|duxiaomeng|度小萌|111|少女音
+百度|dumiduo|度米朵|103|少女音
+百度|duxiaojiao|度小娇|5|成年女声
+百度|duxiaolu|度小鹿|5118|少女音
+百度|duxiaoxian|度小贤|4115|成年男声
+
+# ---------- 阿里云 ----------
+阿里|aiqi|艾琪|aiqi
+阿里|aimei|艾美|aimei
+阿里|aixuan|艾萱|aixuan
+阿里|aixia|艾夏|aixia
+阿里|daidai|黛黛|daidai
+阿里|laotie|老铁|laotie
+阿里|gebilaoli|隔壁老李|gebilaoli
+阿里|ahu|阿虎|ahu
+阿里|xiaoyun|小云|xiaoyun
+阿里|xiaogang|小刚|xiaogang
+阿里|xiaomeng|小梦|xiaomeng
+阿里|xiaoqing|小晴|xiaoqing
+阿里|xiaoyan|小颜|xiaoyan
+阿里|xiaoya|小雅|xiaoya
+阿里|xiaoting|小婷|xiaoting
+阿里|xiaofang|小芳|xiaofang
+阿里|xiaomei|小美|xiaomei
+阿里|xiaona|小娜|xiaona
+阿里|longwan|龙婉|longwan
+阿里|longcheng|龙橙|longcheng
+阿里|longhua|龙华|longhua
+阿里|longxiaochun|龙小淳|longxiaochun
+阿里|longxiaocheng|龙小诚|longxiaocheng
+阿里|longai|龙嫒|longai
+阿里|longyi|龙逸|longyi
+阿里|longshen|龙深|longshen
+阿里|longshu|龙书|longshu
+阿里|longjing|龙婧|longjing
+阿里|longmiao|龙妙|longmiao
+阿里|longyue|龙悦|longyue
+阿里|longpeng|龙鹏|longpeng
+阿里|longchong|龙翀|longchong
+阿里|longhui|龙辉|longhui
+阿里|longfei|龙飞|longfei
+阿里|longze|龙泽|longze
+阿里|longhao|龙浩|longhao
+
+# ---------- 腾讯云 ----------
+腾讯|zhiyu|智瑜|101001|成年女声
+腾讯|zhiling|智聆|101002|成年女声
+腾讯|zhimei|智美|101003|成年女声
+腾讯|zhitian|智甜|101004|少女音
+腾讯|zhiwen|智雯|101005|成年女声
+腾讯|zhiyun|智云|101006|成年男声
+腾讯|zhiyan|智燕|101007|成年女声
+腾讯|zhidan|智丹|101008|成年女声
+腾讯|zhimeng|智萌|101009|少女音
+腾讯|zhini|智妮|101010|少女音
+腾讯|zhikang|智康|101011|成年男声
+
+# ---------- 豆包 3.0（火山引擎官方音色，豆包同款） ----------
+# 来源：https://docs.volcengine.com/docs/doubao-voice/voice-list-3-0-1
+# 只收中文/方言音色；英文音色不放进中文名称库。
+豆包|tuanzi|团子|multi_female_tuanzi_v3_uranus_bigtts|成年女声|通用场景；情感标签
+豆包|xiaotian|小天|multi_male_taocheng_v3_uranus_bigtts|青年男声|通用场景；情感标签
+豆包|yunzhou|云舟|multi_male_m191_v3_uranus_bigtts|青年男声|通用场景；情感标签
+豆包|zhixingnvsheng|知性女声|multi_female_zhixingnv_v3_uranus_bigtts|成年女声|通用场景；知性风格
+豆包|xinlingjitang|心灵鸡汤|multi_female_xinlingjitang_v3_uranus_bigtts|成年女声|通用场景；心灵鸡汤
+豆包|wenrouxiaoya|温柔小雅|multi_female_wenrouxiaoya_v3_uranus_bigtts|成年女声|通用场景；温柔
+豆包|youyoujunzi|悠悠君子|multi_male_youyoujunzi_v3_uranus_bigtts|青年男声|通用场景；豆包同款
+豆包|wenroushunv|温柔淑女|multi_female_wenroushunv_v3_uranus_bigtts|成年女声|通用场景；番茄小说、豆包、剪映同款
+豆包|yangguangqingnian|阳光青年|multi_male_yangguangqingnian_v3_uranus_bigtts|青年男声|通用场景；阳光
+豆包|nuanyangnvsheng|暖阳女声|multi_female_kefunvsheng_v3_uranus_bigtts|成年女声|客服场景；暖阳
+豆包|huolixiaoman|活力小满|multi_female_huoliyingxiao_nv_v3_uranus_bigtts|青年女声|客服场景；活力营销
+豆包|waihulingling|外呼凌凌|multi_female_wenroucuishou_lingling_v3_uranus_bigtts|成年女声|客服场景；外呼
+豆包|kefuwanjun|客服婉君|multi_female_jietingkefu_wanjun_v3_uranus_bigtts|成年女声|客服场景；客服
+豆包|yingxiaoxiaonan|营销小楠|multi_female_yingxiaokefu_xiaonan_v3_uranus_bigtts|成年女声|客服场景；营销
+豆包|tinalaoshi|Tina老师|multi_female_yingyujiaoxue_v3_uranus_bigtts|成年女声|教学场景；英语教学
+豆包|ertonghuiben|儿童绘本|multi_female_xiaoxue_v3_uranus_bigtts|成年女声|有声阅读；儿童绘本
+豆包|xuanyijieshuo|悬疑解说|multi_male_xuanyijieshuo_v3_uranus_bigtts|成年男声|有声阅读；抖音、豆包、剪映同款
+豆包|shaoergushi|少儿故事|multi_female_shaoergushi_v3_uranus_bigtts|成年女声|有声阅读；少儿故事
+豆包|shenyeboke|深夜播客|multi_male_shenyeboke_v3_uranus_bigtts|成年男声|有声阅读；剪映同款
+豆包|qingcang|擎苍|multi_male_qingcang_v3_uranus_bigtts|成年男声|有声阅读；番茄小说、豆包、抖音、剪映同款
+豆包|tvbnvsheng|TVB女声|multi_female_tvbnv_v3_uranus_bigtts|成年女声|视频配音；抖音、剪映、豆包同款
+豆包|yizhipiannan|译制片男|multi_male_yizhipiannan_v3_uranus_bigtts|成年男声|视频配音；抖音、剪映、豆包同款
+豆包|qiaopinvsheng|俏皮女声|multi_female_qiaopinv_v3_uranus_bigtts|少女音|视频配音；俏皮
+豆包|houge|猴哥|multi_male_sunwukong_v3_uranus_bigtts|成年男声|视频配音；抖音同款
+豆包|peiqizhu|佩奇猪|multi_female_peiqi_v3_uranus_bigtts|童年女声|视频配音；抖音、豆包、剪映同款
+豆包|ruyayichen|儒雅逸辰|multi_male_ruyayichen_v3_uranus_bigtts|成年男声|视频配音；儒雅
+豆包|heimaozhentanshemizai|黑猫侦探社咪仔|multi_female_mizai_v3_uranus_bigtts|少女音|视频配音；抖音、剪映同款
+豆包|liangsangmengzai|亮嗓萌仔|multi_male_liangsangmengzai_v3_uranus_bigtts|童年男声|视频配音；亮嗓萌仔
+豆包|liuchangnvsheng|流畅女声|multi_female_liuchangnv_v3_uranus_bigtts|成年女声|视频配音；流畅
+豆包|lanyinmianbao|懒音绵宝|multi_male_lanyinmianbao_v3_uranus_bigtts|青年男声|视频配音；懒音
+豆包|chunribujiejie|春日部姐姐|multi_female_chunribu_v3_uranus_bigtts|少女音|陪聊；剪映同款
+豆包|xiaohe|小何|multi_female_xiaohe_taiwan_v3_uranus_bigtts|青年女声|陪聊；台湾口音
+豆包|kailangdidi|开朗弟弟|multi_male_kailangdidi_v3_uranus_bigtts|少年男声|陪聊；剪映、抖音同款
+豆包|changshaxiaoxiang|长沙小湘|multi_female_changshadialectfemalevoicedb_1_v3_uranus_bigtts|成年女声|趣味口音；长沙话
+豆包|yueyuxiaobin|粤语小滨|multi_male_cantonesemalevoicedb_3_v3_uranus_bigtts|成年男声|趣味口音；粤语
+豆包|yuzhouxiaoni|豫州小妮|multi_female_henandialectfemalevoicedb_1_v3_uranus_bigtts|成年女声|趣味口音；河南话
+豆包|anyichuanmei|安逸川妹|multi_female_sichuandialectfemalevoicedb_3_v3_uranus_bigtts|成年女声|趣味口音；四川话
+豆包|yueyuxiaojie|粤语小洁|multi_female_cantonesefemalevoicedb_4_v3_uranus_bigtts|成年女声|趣味口音；粤语
+
+# ---------- 火山引擎 / 豆包 / 剪映 ----------
+火山|qinqienv|亲切女声|zh_female_qinqienv_uranus_bigtts|成年女声|亲切女声
+火山|zhixingnv|知性女声|zh_female_zhixingnv_uranus_bigtts|成年女声|知性女声
+火山|wenroushunv|温柔淑女|zh_female_wenroushunv_mars_bigtts
+火山|tiexinnvsheng|贴心女声|zh_female_tiexinnvsheng_mars_bigtts|成年女声|贴心女声
+火山|mengyatou|萌丫头|zh_female_mengyatou_mars_bigtts
+火山|jitangmeimei|鸡汤妹妹|zh_female_jitangmeimei_mars_bigtts|少女音
+火山|gufengshaoyu|古风少御|zh_female_gufengshaoyu_mars_bigtts
+火山|qingchezizi|清澈梓梓|zh_female_qingchezizi_uranus_bigtts
+火山|wenjingmaomao|文静毛毛|zh_female_wenjingmaomao_uranus_bigtts
+火山|chanmeinv|谄媚女声|zh_female_chanmeinv_uranus_bigtts|成年女声|谄媚女声
+火山|nvleishen|女雷神|zh_female_nvleishen_uranus_bigtts
+火山|gaolengyujie|高冷御姐|zh_female_gaolengyujie_uranus_bigtts|成年女声|高冷御姐
+火山|meilinvyou|魅力女友|zh_female_meilinvyou_uranus_bigtts||魅力女友
+火山|shuangkuaisisi|爽快思思|zh_female_shuangkuaisisi_uranus_bigtts
+火山|kefunvsheng|客服女声|zh_female_kefunvsheng_uranus_bigtts|成年女声|客服女声
+火山|yingyujiaoxue|英语教学|zh_female_yingyujiaoxue_uranus_bigtts
+火山|wanwanxiaohe|湾湾小何|zh_female_wanwanxiaohe_mars_bigtts
+火山|wanqudashu|湾区大叔|zh_female_wanqudashu_mars_bigtts|成年男声|湾区大叔
+火山|qingxinnvsheng|清新女声|zh_female_qingxinnvsheng_mars_bigtts|成年女声|清新女声
+火山|tianmeixiaoyuan|甜美小源|zh_female_tianmeixiaoyuan_mars_bigtts
+火山|yangguangqingnian|活力小哥|zh_male_yangguangqingnian_mars_bigtts|青年男声|活力小哥
+火山|qingshuangnanda|清爽男大|zh_male_qingshuangnanda_uranus_bigtts
+火山|kuailexiaodong|快乐小东|zh_male_kuailexiaodong_uranus_bigtts
+火山|kailangxuezhang|开朗学长|zh_male_kailangxuezhang_uranus_bigtts|青年男声|开朗学长
+火山|youyoujunzi|悠悠君子|zh_male_youyoujunzi_uranus_bigtts
+火山|yuanboxiaoshu|渊博小叔|zh_male_yuanboxiaoshu_uranus_bigtts
+火山|ruyaqingnian|儒雅青年|zh_male_ruyaqingnian_mars_bigtts||儒雅青年
+火山|baqiqingshu|霸气青叔|zh_male_baqiqingshu_mars_bigtts|成年男声
+火山|qingcang|擎苍|zh_male_qingcang_mars_bigtts
+火山|lanxiaoyang|懒音绵宝|zh_male_lanxiaoyang_mars_bigtts||懒音绵宝
+火山|dongmanhaimian|亮嗓萌仔|zh_male_dongmanhaimian_mars_bigtts
+火山|changtianyi|悬疑解说|zh_male_changtianyi_mars_bigtts
+火山|gaolengnanshen|高冷男神|zh_male_gaolengnanshen_mars_bigtts
+火山|wennuanahu|温暖阿虎|zh_male_wennuanahu_mars_bigtts
+火山|jingqiangkanye|京腔侃爷|zh_male_jingqiangkanye_mars_bigtts
+火山|shuanglangshaonian|爽朗少年|zh_male_shuanglangshaonian_mars_bigtts|少年男声
+火山|tiancaitongsheng|天才童声|zh_male_tiancaitongsheng_mars_bigtts||天才童声
+火山|sunwukong|孙悟空|zh_male_sunwukong_mars_bigtts
+火山|xionger|熊二|zh_male_xionger_mars_bigtts
+火山|haoyuxiaoge|浩宇小哥|zh_male_haoyuxiaoge_mars_bigtts|青年男声|浩宇小哥
+火山|huolixiaoge|活力小哥|zh_male_huolixiaoge_mars_bigtts|青年男声|活力小哥
+火山|jieshuoxiaoming|解说小明|zh_male_jieshuoxiaoming_mars_bigtts
+火山|liangsangmengzai|亮嗓萌仔|zh_male_liangsangmengzai_mars_bigtts
+火山|dongfanghaoran|东方浩然|zh_male_dongfanghaoran_mars_bigtts
+火山|shenyeboke|深夜播客|zh_male_shenyeboke_mars_bigtts
+火山|mizai|米仔|zh_female_mizai_mars_bigtts
+火山|lingling|玲玲|zh_female_lingling_mars_bigtts
+
+# ---------- 华为云 ----------
+华为|xiaoyi|小艺|xiaoyi|成年女声
+华为|xiaomei|小美|xiaomei|成年女声
+华为|xiaogang|小刚|xiaogang|成年男声
+华为|xiaoyan|小燕|xiaoyan|成年女声
+华为|xiaoya|小雅|xiaoya|成年女声
+华为|xiaoyun|小云|xiaoyun|成年女声
+华为|xiaofeng|小峰|xiaofeng|成年男声
+华为|xiaomeng|小梦|xiaomeng|成年女声
+华为|xiaojing|小静|xiaojing|成年女声
+华为|xiaoling|小玲|xiaoling|成年女声
+
+# ---------- MiniMax ----------
+MiniMax|shaonv|少女|female-shaonv|少女音|少女
+MiniMax|yujie|御姐|female-yujie|成年女声|御姐
+MiniMax|chengshu|成熟女性|female-chengshu
+MiniMax|tianmei|甜美女性|female-tianmei
+MiniMax|qingse|青涩青年|male-qn-qingse||青涩青年
+MiniMax|jingying|精英青年|male-qn-jingying||精英青年
+MiniMax|badao|霸道青年|male-qn-badao||霸道青年
+MiniMax|daxuesheng|青年大学生|male-qn-daxuesheng||青年大学生
+MiniMax|zhuchiren|男性主持人|presenter_male||男性主持人
+MiniMax|zhuchirenv|女性主持人|presenter_female||女性主持人
+MiniMax|youshusheng1|男性有声书1|audiobook_male_1||男性有声书1
+MiniMax|youshusheng2|男性有声书2|audiobook_male_2||男性有声书2
+MiniMax|youshunv1|女性有声书1|audiobook_female_1||女性有声书1
+MiniMax|youshunv2|女性有声书2|audiobook_female_2||女性有声书2
+MiniMax|congmingboy|聪明男童|clever_boy|童年男声|聪明男童
+MiniMax|keaiboy|可爱男童|cute_boy|童年男声|可爱男童
+MiniMax|mengmenggirl|萌萌女童|lovely_girl|童年女声|萌萌女童
+MiniMax|xiaozhuqi|卡通猪小琪|cartoon_pig
+MiniMax|qiaopi|俏皮萌妹|qiaopi_mengmei||俏皮萌妹
+MiniMax|wumei|妩媚御姐|wumei_yujie|成年女声|妩媚御姐
+MiniMax|bingjiaodidi|黏人弟弟|bingjiao_didi|少年男声|黏人弟弟
+MiniMax|junlangnanyou|俊朗男友|junlang_nanyou||俊朗男友
+MiniMax|chunzhenxuedi|纯真学弟|chunzhen_xuedi||纯真学弟
+MiniMax|lengdanxiongzhang|冷淡兄长|lengdan_xiongzhang||冷淡兄长
+MiniMax|badaoshaoye|霸道少爷|badao_shaoye||霸道少爷
+MiniMax|tianxinxiaoling|甜心小玲|tianxin_xiaoling
+MiniMax|diadiaxuemei|嗲嗲学妹|diadia_xuemei||嗲嗲学妹
+MiniMax|danyaxuejie|淡雅学姐|danya_xuejie|青年女声|淡雅学姐
+
+# ---------- 搜狗 TTS ----------
+搜狗|ruanmeng|软萌音|lvxiaobing||软萌音
+搜狗|yujie|御姐音|xiyue|成年女声|御姐音
+搜狗|wenroushunv|温柔淑女|yaxinpro
+搜狗|qinglangnansheng|清朗男声|xm2|成年男声|清朗男声
+搜狗|biaozhunnansheng|标准男声|qingfeng|成年男声|标准男声
+搜狗|houhoudongnansheng|浑厚男声|amupro|成年男声|浑厚男声
+搜狗|dongbeinvsheng|东北女声|dongbeif|成年女声|东北女声
+搜狗|yefeiyepro|叶非夜|yefeiyepro
+搜狗|gongziyanpro|公子衍|gongziyanpro
+搜狗|qingshanquzuipro|青衫取醉|qingshanquzuipro
+搜狗|zhixingnv|知性女|yesen
+搜狗|cixingnan|磁性男|nuze
+搜狗|qingniannv|青年女|linglan|青年女声|青年女
+搜狗|qingniannan|青年男|yunlong|青年男声|青年男
+搜狗|qinggannv|情感女|shiexiaoman
+搜狗|wenrounv|温柔女|yunfan
+搜狗|shuaixingnan|率性男|kangge
+
+# ---------- 百度离线 / 在线补充 ----------
+# 百度离线 SDK 常用资源代号：f7 度小美、m15 度小宇、yy 度逍遥、c1 度丫丫
+百度|duxiaomei|度小美|f7|成年女声
+百度|duxiaoyu|度小宇|m15|成年男声
+百度|duxiaoyao|度逍遥|yy|成年男声
+百度|duyaya|度丫丫|c1|童年女声
+百度|duxiaoyao|度逍遥|5003|成年男声
+百度|duxiaoyao|度逍遥|4003|成年男声
+百度|dubowen|度博文|4106|成年男声
+百度|duxiaoxian|度小贤|4115|成年男声
+百度|duxinghe|度星河|4149|成年男声
+百度|dubowen|度博文|4206|成年男声
+百度|0|度小美|0|成年女声
+百度|1|度小宇|1|成年男声
+百度|3|度逍遥|3|成年男声
+百度|4|度丫丫|4|童年女声
+百度|5|度小娇|5|成年女声
+百度|103|度米朵|103|少女音
+百度|106|度博文|106|成年男声
+百度|110|度小童|110|童年男声|度小童
+百度|111|度小萌|111|少女音
+百度|5118|度小鹿|5118|少女音
+百度|5003|度逍遥|5003|成年男声
+百度|4003|度逍遥|4003|成年男声
+百度|4106|度博文|4106|成年男声
+百度|4115|度小贤|4115|成年男声
+百度|4149|度星河|4149|成年男声
+百度|4206|度博文|4206|成年男声
+
+# ---------- DeepSeek ----------
+# App 四种音色：贝壳、白浪、海星、暗潮；海外名 Mira、Echo、Stella、Tide
+DeepSeek|beike|贝壳|mira
+DeepSeek|bailang|白浪|echo
+DeepSeek|haixing|海星|stella
+DeepSeek|anchao|暗潮|tide
+DeepSeek|mira|贝壳|mira
+DeepSeek|echo|白浪|echo
+DeepSeek|stella|海星|stella
+DeepSeek|tide|暗潮|tide
+
+# ---------- UC 浏览器听书 ----------
+UC|yuanbo|说书袁伯
+UC|yunjie|话本云姐
+UC|shuoshu_yuanbo|说书袁伯
+UC|huaben_yunjie|话本云姐
+
+# ---------- 起点读书 AI 朗读 ----------
+起点|shuoshu_xiansheng|说书先生
+起点|huli_xiaojie|狐狸小姐
+起点|chenwen_dashu|沉稳大叔||成年男声|沉稳大叔
+起点|linjia_shaonv|邻家少女||少女音|邻家少女
+起点|qingxing_xuezhang|清醒学长||青年男声|清醒学长
+起点|wenrou_xiaohua|温柔校花
+起点|longaotian|龙傲天
+起点|meijiaoniang|美娇娘
+起点|qingleng_meinv|清冷美女
+起点|wanglaoshi|王老师
+
+# ---------- 番茄小说 AI 朗读 ----------
+番茄|chengshudashu|成熟大叔||成年男声|成熟大叔
+番茄|kailangqingnian|开朗青年|||开朗青年
+番茄|wenroushunv|温柔淑女
+番茄|tianmeishaonv|甜美少女音||少女音|甜美少女音
+番茄|qingliangqingshu|清亮青叔音||成年男声|清亮青叔音
+番茄|fengtimo|冯提莫少女音||少女音|冯提莫少女音
+番茄|wangmingjun|王明军
+番茄|limanchao|李满超
+
+# ---------- QQ阅读 朗读 ----------
+QQ阅读|shuige|水哥
+QQ阅读|wanshu|万叔
+QQ阅读|xiaoyaozi|逍遥子
+QQ阅读|ningning|宁宁
+QQ阅读|xiaoxue|小雪
+QQ阅读|yiping|一萍
+QQ阅读|xiaoyuan|小媛
+QQ阅读|gangge|刚哥
+QQ阅读|xiaowei|小魏
+QQ阅读|xiaojing|晓婧
+QQ阅读|xiaoping|小萍
+QQ阅读|xuxiaobao|许小宝
+QQ阅读|xiaomei|小梅
+QQ阅读|catherine|Catherine
+QQ阅读|john|john
+QQ阅读|xiaobin|小彬
+
+# ---------- 飞卢小说 AI 朗读 / 离线朗读 ----------
+飞卢|jingpinduobo|精品多播
+飞卢|wuxianansheng|武侠男声||成年男声|武侠男声
+飞卢|chengshunansheng|成熟男声||成年男声|成熟男声
+飞卢|tianmeinvsheng|甜美女声||成年女声|甜美女声
+飞卢|luxiaoyao|卢逍遥
+飞卢|luxiaoyu|卢小宇
+飞卢|lubowen|卢博文
+飞卢|luxiaomeng|卢小萌
+飞卢|luxiaojiao|卢小娇
+飞卢|luxiaolu|卢小鹿
+
+# ---------- 小米 / 小爱 / MiMo TTS ----------
+小米|xinghe|星河
+小米|mumian|木棉
+小米|bingtang|冰糖
+小米|moli|茉莉
+小米|suda|苏打
+小米|baihua|白桦
+小米|mia|Mia
+小米|chloe|Chloe
+小米|milo|Milo
+小米|dean|Dean
+
+# ---------- 千问 / Qwen-TTS ----------
+千问|cherry|芊悦
+千问|serena|苏瑶
+千问|ethan|晨煦
+千问|chelsie|千雪
+千问|moon|月白
+千问|maia|四月
+千问|kai|凯
+千问|nofish|不吃鱼
+千问|bella|萌宝
+千问|ryan|甜茶
+千问|katerina|卡捷琳娜
+千问|elias|墨讲师
+千问|jada|上海-阿珍
+千问|dylan|北京-晓东
+千问|sunny|四川-晴儿
+千问|li|南京-老李
+千问|marcus|陕西-秦川
+千问|roy|闽南-阿杰
+千问|peter|天津-李彼得
+千问|rocky|粤语-阿强
+千问|kiki|粤语-阿清
+千问|eric|四川-程川
+千问|jennifer|詹妮弗
+千问|aiden|艾登
+千问|neil|阿闻
+千问|pip|顽屁小孩
+千问|stella|少女阿月||少女音|少女阿月
+千问|sohee|素熙
+千问|seren|小婉
+千问|mia|乖小妹
+千问|vivian|十三
+千问|momo|茉兔
+千问|vincent|田叔
+千问|eldric sage|沧明子
+
+# ---------- 商汤 / SenseCore ----------
+商汤|child_reqing|热情孩童|||热情孩童
+商汤|man_zhengqi|正气中年
+商汤|man_weiyan|威严霸总
+商汤|guy_qingshuang|清爽帅哥
+商汤|guy_wenrun|温润暖男
+商汤|male_shenqing|深情男友|||深情男友
+商汤|male_miantian|腼腆男友|||腼腆男友
+商汤|woman_daihuo|带货女神
+商汤|female_chunzhen|纯真少女||少女音|纯真少女
+商汤|female_jiaomei|娇媚女友|||娇媚女友
+商汤|woman_fengyun|风韵少妇
+商汤|man_qiangyu|强欲霸总
+
+# ---------- 云知声 / Unisound ----------
+云知声|tiantian-plus|天天
+云知声|tangtang-plus|糖糖
+云知声|zhenni-plus|珍妮
+云知声|lingling-plus|玲玲
+云知声|xiaoke-plus|晓珂
+云知声|ningning-plus|宁宁
+云知声|bingbing-duihua-plus|冰冰
+云知声|bingbing-kefu-plus|冰冰客服
+云知声|bingbing-neg-plus|冰冰消极
+云知声|bingbing-pos-plus|冰冰积极
+云知声|beier-plus|贝儿
+云知声|huihui-normal-plus|惠惠
+云知声|cn_male_chenyu|晨宇
+云知声|cn_male_chenyu_robot|晨宇机器人特效
+云知声|cn_male_chenyu_elderly|晨宇苍老
+云知声|cn_male_chenyu_steady|晨宇沉稳
+云知声|cn_male_chenyu_fluent|晨宇流利
+云知声|cn_female_shasha|莎莎
+云知声|cn_female_shasha_intellectual|莎莎知性
+云知声|cn_female_jiajia|佳佳
+云知声|cn_female_jiajia_intellectual|佳佳知性
+云知声|cn_female_ruolin|若琳
+云知声|cn_male_jingming|景明
+云知声|cn_female_xiaodi_warm|晓迪温暖
+云知声|en_male_johnny|Johnny
+云知声|en_female_jane|Jane
+
+# ---------- 思必驰 / AISpeech ----------
+思必驰|feyinf|女老师风吟
+思必驰|xiyaof|标准女声小妖||成年女声|标准女声小妖
+思必驰|lzliaf|可爱男童连连||童年男声|可爱男童连连
+思必驰|xjingf|飘逸女声小静||成年女声|飘逸女声小静
+思必驰|lucyfa|标准女声小浩||成年女声|标准女声小浩
+思必驰|zhilingfa|甜美女神小玲
+思必驰|lzliafa|可爱男童连连||童年男声|可爱男童连连
+思必驰|lili1f_yubo|娱报女声璃璃||成年女声|娱报女声璃璃
+思必驰|juyinf_guigushi|鬼故事绝音|||鬼故事绝音
+思必驰|cyangf|女学生初阳
+思必驰|xiyaof_laoshi|女老师小妖
+思必驰|qianranfa|可爱女童然然||童年女声|可爱女童然然
+
+# ---------- 标贝 / DataBaker ----------
+标贝|beiming|贝明
+标贝|beiyi|贝奕
+标贝|beixi|贝夕
+标贝|beixue|贝雪
+标贝|beiru|贝茹
+标贝|beitong|贝童|||贝童
+标贝|beihan|贝涵
+标贝|beiran|贝冉
+标贝|beile|贝乐
+标贝|beiliang|贝亮
+标贝|beikun|贝坤
+标贝|beizhi|贝智
+标贝|beiqing|贝清
+标贝|beishi|贝诗
+标贝|beichu|贝初
+标贝|beizhen|贝臻
+标贝|beixiaocen|贝小岑
+标贝|beiguli|贝古丽
+
+# ---------- 魔音工坊 / 出门问问 ----------
+魔音工坊|moyunxi|魔云熙
+魔音工坊|moxiduo|魔西毒
+魔音工坊|mochaoyue|魔超越
+魔音工坊|moabin|魔阿彬
+魔音工坊|mozuoyi|魔佐伊
+魔音工坊|molaotie|魔老铁
+魔音工坊|mowanzhu|魔顽主
+魔音工坊|mohexian|魔鹤仙
+魔音工坊|moyingtao|魔樱桃
+魔音工坊|mohongyi|魔弘毅
+魔音工坊|moyangang|魔岩刚
+魔音工坊|mohongsheng|魔宏声|||魔宏声
+魔音工坊|moyanzu|魔彦祖Pro
+魔音工坊|mokanye|魔侃爷Pro
+魔音工坊|moqingyan|魔青言Pro
+魔音工坊|manchao|满超
+魔音工坊|yangjing|杨婧
+魔音工坊|caicai|采采
+魔音工坊|beier|贝儿
+魔音工坊|yuansong|远松
+魔音工坊|moqianshang|魔千殇
+魔音工坊|moyunmao|魔云猫
+
+# ---------- 海豚配音 / TTS Online ----------
+# 来源：https://www.ttson.cn/，接口 /flashsummary/voices 返回 537 条；
+# 按名称去重 14 条、剔除名称库已有同名 12 条、剔除纯外语/语种标记 108 条后，加入 429 条。
+# 其中 403 个独立名称，另 26 条是同名不同 voice_id 的 ID 别名，保证数字代号也能查到。
+# 每行第 4 段是该平台接口返回的数字 voice_id。
+
+海豚配音|yuxiangduoqinggan|宇祥-多情感|2|成年男声|男-磁性 阅读 纪录片
+海豚配音|yulanduoqinggan|宇蓝-多情感|5|成年男声|男 广告宣传 新闻解说
+海豚配音|ruirouduoqinggan|蕊柔-多情感|7|成年女声|女 解说 纪录片 阅读
+海豚配音|yuzhiduoqinggan|宇智-多情感|9|成年男声|男 -低沉磁性 解说 纪录片
+海豚配音|yuxiduoqinggan|宇希-多情感|10|成年女声|女-轻柔 语录 影视解说
+海豚配音|xierduoqinggan|希儿-多情感|11|成年女声|女-温柔 阅读
+海豚配音|ruishiduoqinggan|蕊诗-多情感|12|成年女声|女 广告宣传 新闻解说
+海豚配音|ruixueduoqinggan|蕊雪-多情感|16|成年女声|女-空灵纯净 广告解说
+海豚配音|ruishanduoqinggan|蕊姗-多情感|18|成年女声|女-抒情
+海豚配音|shanerduoqinggan|珊儿-多情感|19|成年女声|女 解说广告 纪录片
+海豚配音|wanerduoqinggan|婉儿-多情感|20|成年女声|女-饱满 广告 解说
+海豚配音|zhichenduoqinggan|智宸-多情感|25|成年男声|男-沉稳 播报解说
+海豚配音|yuhaoduoqinggan|宇昊-多情感|26|成年男声|男 新闻播报
+海豚配音|yumingduoqinggan|宇铭-多情感|27|成年男声|男-磁性 纪录片 广告宣传 新闻解说
+海豚配音|yuweiduoqinggan|宇伟-多情感|28|成年男声|男-低沉 解说 纪录片
+海豚配音|yuansi|源司|93|成年男声|男
+海豚配音|yinshi|银时|95|成年男声|男
+海豚配音|lingyin|绫音|97|成年女声|女
+海豚配音|xuanlai|绚濑|98|成年女声|女
+海豚配音|xingnai|星奈|101|成年女声|女
+海豚配音|liya|莉亚|103|成年女声|女
+海豚配音|lina|莉娜|105|成年女声|女
+海豚配音|liuli|琉璃|106|成年女声|女
+海豚配音|liwan|力丸|109|成年男声|男
+海豚配音|xiangtai|翔太|112|成年男声|男
+海豚配音|xiaochun|小春|113|成年女声|女
+海豚配音|xiaozi|小梓|115|成年女声|女
+海豚配音|chunxiang|春香|118|成年女声|女
+海豚配音|youguo|佑果|119|成年女声|女
+海豚配音|xiaocai|小彩|129|成年女声|女
+海豚配音|meiyue|美月|148|成年女声|女
+海豚配音|yingshan|影山|153|成年男声|男
+海豚配音|ziyuan|紫苑|157|成年女声|女
+海豚配音|shiyu|时雨|159|成年女声|女
+海豚配音|longzhijie|龙之介|160|成年男声|男
+海豚配音|lidou|梨斗|167|成年女声|女
+海豚配音|youli|悠里|170|成年女声|女
+海豚配音|suinaixiang|穗乃香|172|成年女声|女
+海豚配音|qinhe|沁荷|175|成年女声|女-低沉沉稳 阅读
+海豚配音|yunyu|芸语|176|成年女声|女-清晰 广告解说 教育
+海豚配音|yuyan|语嫣|178|成年女声|女 广告宣传 新闻播报
+海豚配音|ruizhu|蕊珠|182|成年女声|女-宏亮 新闻播报
+海豚配音|qinna|沁娜|183|成年女声|女-平淡 播报
+海豚配音|qinlei|沁蕾|185|成年女声|女-饱满平淡 广告新闻
+海豚配音|yuzhang|宇璋|186|成年男声|男 解说纪录片
+海豚配音|xinyue|馨月|188|成年女声|女-温暖富有情感 阅读
+海豚配音|xinlan|馨兰|191|成年女声|女-沉稳清脆 广告宣传 解说新闻
+海豚配音|yushang|宇尚|192|成年男声|男-磁性沉稳
+海豚配音|yutong|宇同|193|成年男声|男 阅读 纪录片
+海豚配音|xinxin-194|馨欣|194|成年女声|女-平淡 广东 播报 广告
+海豚配音|xinyao|馨瑶|195|成年女声|女 广告宣传 新闻解说
+海豚配音|yuwei|宇韦|196|成年男声|男-沉稳
+海豚配音|yujin|宇晋|198|成年男声|男 阅读 广告宣传
+海豚配音|ruifen|蕊芬|199|成年女声|女-抒情 广告宣传 解说
+海豚配音|ruili|蕊莉|202|成年女声|女-富有情感 广告 新闻
+海豚配音|qinyu|沁雨|203|成年女声|女 新闻广告
+海豚配音|qinxiang|沁香|205|成年女声|女-灵动 阅读
+海豚配音|yukang|宇康|206|成年男声|男 纪录片
+海豚配音|xinyi|馨逸|207|成年女声|女 纯净 阅读 广告宣传
+海豚配音|qinlian|沁莲|208|成年女声|女 新闻解说
+海豚配音|yudong|宇栋|209|成年男声|男 旁白 客服
+海豚配音|xinrong|馨荣|210|成年女声|女-轻柔
+海豚配音|yunxuan|芸渲|211|成年女声|女-沉稳 新闻资讯 影视解说
+海豚配音|yunlu|芸露|213|成年女声|女 新闻资讯 语录
+海豚配音|yunmei|芸梅|214|成年女声|女-低沉
+海豚配音|ruiruo|蕊若|216|成年女声|女-空灵轻柔 语录百科 广告宣传
+海豚配音|ruihan-218|蕊晗|218|成年女声|女-磁性知性 阅读 广告
+海豚配音|qinmei|沁美|222|成年女声|女 阅读
+海豚配音|yunyou|芸悠|224|成年女声
+海豚配音|yunrou-225|芸柔|225|成年女声|女 阅读 广告
+海豚配音|ruiyun|蕊韵|227|成年女声|女 语录
+海豚配音|yuyan-228|宇彦|228|成年男声|男 阅读
+海豚配音|yunqian|芸茜|231|成年女声|女-沙哑
+海豚配音|xiaomoqingniannvsheng|晓墨-青年女声|244|青年女声|广告 解说
+海豚配音|yunfengcixingnansheng|云枫-磁性男声|245|成年男声|广告宣传 解说播报 百科
+海豚配音|xiaoyouertongyin|晓悠-儿童音|246|童年女声|女-儿童 解说 游戏 动漫
+海豚配音|xiaoruilaoniannvsheng|晓睿-老年女声|247|老年女声|沉稳 解说 百科 情感
+海豚配音|xiaomengnianqingnvsheng|晓梦-年轻女声|248|成年女声|女-年轻人广告 旁白
+海豚配音|yunyechengshunansheng|云野-成熟男声|249|成年男声|解说 广告宣传 播报
+海豚配音|xiaoshuangertongyin|晓双-儿童音|250|童年女声|女-儿童 动漫 游戏 解说
+海豚配音|xiaoqiuzhongniannvsheng|晓秋-中年女声|251|成年女声|沉稳 宣传 纪录片
+海豚配音|yunhaozhongniannansheng|云皓-中年男声|252|成年男声|男 广告宣传 百科 解说
+海豚配音|xiaoyanqingniannvsheng|晓颜-青年女声|253|青年女声|女 解说广告 旁白 客服
+海豚配音|yunzechengshuhunhou|云泽-成熟浑厚|254|成年男声|男 纪录片 广告 旁白
+海豚配音|xiaozhenwenrounvsheng|晓甄-温柔女声|255|成年女声|阅读 广告 解说
+海豚配音|xiaoxuanqinggannvsheng|晓萱-情感女声|256|成年女声|广告宣传 旁白
+海豚配音|xiaochenzhixingnvsheng|晓辰-知性女生|257|成年女声|抖音热门 解说 广告宣传 旁白
+海豚配音|xiaoxiaoqinggan|晓晓-情感|258|成年女声|女 解说 新闻 广告宣传 情感故事
+海豚配音|xiaoyiertongyin|晓伊-儿童音|259|童年女声|女 阅读 游戏 动漫
+海豚配音|yunjianduoqingganqinggannansheng|云健-多情感-情感男声|260|成年男声|男-中年 解说 旁白
+海豚配音|yunxiaertongyin|云夏-儿童音|261|童年男声|男 解说 游戏 动漫
+海豚配音|yunyangduoqingganqingniannansheng|云扬-多情感-青年男声|262|青年男声|男-年轻人 新闻广告 客服 解说
+海豚配音|yunxiduoqingganjieshuoxiaoshuai|云希-多情感-解说小帅|263|成年男声|解说小帅 抖音热门 影视 纪录片
+海豚配音|xiaobeidongbei|晓贝-东北|264|成年女声|辽宁
+海豚配音|xiaonishanxi|晓妮-陕西|265|成年女声|陕西 方言
+海豚配音|yunfeixianggang|云非-香港|266|成年女声|香港 方言
+海豚配音|yunyixianggang|云溢-香港|267|成年女声|香港 方言
+海豚配音|yunxinxianggang|云信-香港|268|成年男声|香港 方言
+海豚配音|xiaofengtaiwanqinggannvsheng|晓枫-台湾-情感女声|269|成年女声|台湾
+海豚配音|xiaoxintaiwanqinggannvsheng|晓新-台湾-情感女声|270|成年女声|台湾
+海豚配音|yunchentaiwan|云辰-台湾|271|成年男声|台湾 广告宣传 客服
+海豚配音|aiting|艾婷|272|成年女声|女 旁白 解说 广告宣传
+海豚配音|yucheng|宇诚|273|成年男声|男 旁白 广告宣传
+海豚配音|yusheng|宇盛|274|成年男声|男 客服
+海豚配音|yuguang|宇光|276|成年男声|男 旁白
+海豚配音|ailin|艾琳|277|成年女声|女 旁白 解说 广告宣传
+海豚配音|aili|艾莉|278|成年女声|女 旁白 解说 广告宣传
+海豚配音|aiwen|艾雯|279|成年女声|女 旁白 解说 广告宣传
+海豚配音|aishi|艾诗|280|成年女声|女 旁白 解说 广告宣传
+海豚配音|yuchi|宇驰|281|成年男声|男 旁白
+海豚配音|aiwei|艾薇|282|成年女声|女 旁白 解说 广告宣传
+海豚配音|aijie|艾洁|283|成年女声|女 旁白 解说 广告宣传
+海豚配音|airui|艾蕊|284|成年女声|女 旁白 解说 广告宣传
+海豚配音|yujun|宇骏|285|成年男声|男 旁白
+海豚配音|aiyue|艾悦|287|成年女声|女 旁白 解说 广告宣传
+海豚配音|airan|艾冉|288|成年女声|女 旁白 解说 广告宣传
+海豚配音|ainan|艾楠|289|成年女声|女 旁白 广东 解说 广告宣传
+海豚配音|yuming|宇铭|290|成年男声|男 旁白
+海豚配音|aijing|艾婧|291|成年女声|女 旁白 解说 广告宣传
+海豚配音|ailu|艾露|292|成年女声|女 旁白 解说 广告宣传
+海豚配音|aisi|艾思|293|成年女声|女 旁白 解说 广告宣传
+海豚配音|aiyuan|艾媛|294|成年女声|女 旁白 解说 广告宣传
+海豚配音|aiqian-295|艾茜|295|成年女声|女 旁白 解说 广告宣传
+海豚配音|aifei-296|艾菲|296|成年女声|女 旁白 解说 广告宣传
+海豚配音|aiya|艾雅|297|成年女声|女 旁白 解说 广告宣传
+海豚配音|yuze|宇泽|298|成年男声|男 旁白 客服
+海豚配音|airanqinggannvsheng|艾冉-情感女声|300|成年女声|广告 阅读 解说
+海豚配音|ziyaoduoqinggan|紫瑶-多情感|301|成年女声|女-温柔 阅读 解说
+海豚配音|ziaduoqinggan|紫阿-多情感|302|成年女声|女 阅读 解说
+海豚配音|zixueduoqinggan|紫雪-多情感|303|成年女声|女 语录 广告 纯净
+海豚配音|zinaduoqinggan|紫娜-多情感|304|成年女声|女 阅读 解说
+海豚配音|ziyunduoqinggan|紫芸-多情感|305|成年女声|女 阅读 解说 新闻解说
+海豚配音|yuquanduoqinggan|宇全-多情感|306|成年男声|男 解说 广告
+海豚配音|lingerduoqinggan|玲儿-多情感|309|成年女声|女 阅读 解说 广告宣传
+海豚配音|xiahua|夏花|1435|成年女声|女-温柔 阅读 纪录片 解说
+海豚配音|xialin|夏琳|1437|成年女声|女
+海豚配音|silang|四郎|1438|成年男声|男
+海豚配音|tuantuan|团团|1439|成年女声|女-四川
+海豚配音|xiating|夏婷|1441|成年女声|女
+海豚配音|xiayao|夏瑶|1442|成年女声|女-阅读 解说
+海豚配音|peiqi|佩奇|1443|成年女声|女
+海豚配音|zhazhahui|扎扎灰|1444|成年男声|男-香港
+海豚配音|luyan|陆岩|1445|成年男声|男
+海豚配音|xiarong|夏蓉|1446|成年女声|女
+海豚配音|lulei|陆磊|1447|成年男声|男
+海豚配音|gaoze|高泽|1449|成年男声|男
+海豚配音|xiaying|夏莹|1450|成年女声|女
+海豚配音|xialu|夏露|1451|成年女声|女
+海豚配音|gaohui|高辉|1452|成年男声|男
+海豚配音|gaochen|高辰|1453|成年男声|男
+海豚配音|xiapopo|夏婆婆|1454|成年女声|女
+海豚配音|gaoyang|高阳|1455|青年男声|男-青年人 播报解说
+海豚配音|xiayan|夏燕|1457|成年女声|女
+海豚配音|gaofei|高飞|1458|成年男声|男
+海豚配音|xiaxia|夏霞|1459|成年女声|女-四川
+海豚配音|gaofeng|高枫|1460|成年男声|男
+海豚配音|luyao|陆尧|1461|成年男声|男-嘻哈
+海豚配音|xiana|夏娜|1462|成年女声|女
+海豚配音|luchen|陆辰|1463|成年男声|男-磁性 解说
+海豚配音|xiayu|夏玉|1464|童年女声|女-儿童
+海豚配音|gaofan|高帆|1465|成年男声|男
+海豚配音|xialan|夏岚|1466|成年女声|女-阅读
+海豚配音|gaohao|高浩|1467|成年男声|男
+海豚配音|xiayun|夏筠|1468|成年女声|女
+海豚配音|liuhao|刘浩|1469|成年男声|男
+海豚配音|xiaman|夏曼|1470|童年女声|女-儿童
+海豚配音|zoulin|邹林|1471|成年男声|男
+海豚配音|xiadan|夏丹|1472|成年女声|女
+海豚配音|yangfeng|杨峰|1473|成年男声|男
+海豚配音|sunyan|孙岩|1474|成年男声|男
+海豚配音|zhuyang|朱洋|1475|成年男声|男
+海豚配音|luze|陆泽|1476|成年男声|男
+海豚配音|xiaping|夏萍|1477|成年女声|女
+海豚配音|lufei|陆飞|1478|成年男声|男
+海豚配音|yingtaowanzi|樱桃丸子|1479|成年女声|女
+海豚配音|guoze|郭泽|1480|成年男声|男
+海豚配音|xiajin|夏瑾|1481|成年女声|女
+海豚配音|lindaiyu|林黛玉|1528|成年女声|女 红楼梦
+海豚配音|zhifeng|知锋|1536|成年男声|多情感男声
+海豚配音|zhimiao|知妙|1537|成年女声|多情感女声
+海豚配音|zhimi|知米|1538|成年女声|多情感女声
+海豚配音|zhibing|知冰|1539|成年男声|多情感男声
+海豚配音|zhiyan|知燕|1540|成年女声|直播-多情感女声
+海豚配音|zhibei|知贝|1541|童年男声|多情感童声
+海豚配音|abin|阿斌|1544|成年男声|男-数字人 广东
+海豚配音|zhixiaobai|知小白|1545|成年女声|女-数字人
+海豚配音|zhixiaoxia|知小夏|1546|成年女声|女-数字人
+海豚配音|zhixiaomei|知小妹|1547|成年女声|女-直播 数字人
+海豚配音|zhishuo|知硕|1549|成年男声|男-客服数字人
+海豚配音|sijia|思佳|1555|成年女声|女-标准女声
+海豚配音|sicheng|思诚|1556|成年男声|男-通用场景
+海豚配音|aijia|艾佳|1558|成年女声|女-通用场景
+海豚配音|aicheng|艾诚|1559|成年男声|男-通用场景
+海豚配音|aida|艾达|1560|成年男声|男-通用场景
+海豚配音|ninger|宁儿|1561|成年女声|女-通用场景
+海豚配音|ruilin-1562|瑞琳|1562|成年女声|女-通用场景
+海豚配音|siyue|思悦|1563|成年女声|女-温柔女声 客服
+海豚配音|aiyu|艾雨|1567|成年女声|女-自然女声 客服
+海豚配音|aina|艾娜|1570|成年女声|女-浙普女声 客服
+海豚配音|yina|伊娜|1571|成年女声|女-浙普女声 客服
+海豚配音|sijing|思婧|1572|成年女声|女-严厉女声 客服
+海豚配音|sitong|思彤|1573|童年女声|女-童声
+海豚配音|aitong|艾彤|1575|童年女声|女-童声
+海豚配音|aishuo|艾硕|1578|成年男声|男-自然男声
+海豚配音|guijie|柜姐|1579|成年女声|女-萝莉女声
+海豚配音|ruilang|蕊琅|1580|成年女声|女-知性女声
+海豚配音|haike|海克|1581|成年男声|男-沉稳男声
+海豚配音|haiang|海昂|1582|成年男声|男-沉稳男声
+海豚配音|ruixin|蕊心|1583|成年女声|女-自然女声
+海豚配音|xiaoxian|小仙|1585|成年女声|女-亲切女声
+海豚配音|maoxiaomei|猫小美|1587|成年女声|女-活力女声 直播
+海豚配音|aifei|艾飞|1588|成年男声|男-激昂解说
+海豚配音|yaqun|亚群|1589|成年男声|男-直播 卖场广播
+海豚配音|qiaowei|巧薇|1590|成年女声|女-直播 卖场广播
+海豚配音|jielidou|杰力豆|1591|童年男声|男-治愈童声
+海豚配音|zhimao|知猫|1592|成年女声|女-通用场景
+海豚配音|zhiyuan|知媛|1593|成年女声|女-通用场景
+海豚配音|zhiya|知雅|1594|成年女声|女-通用场景
+海豚配音|zhiyue|知悦|1595|成年女声|女-通用场景
+海豚配音|zhida|知达|1596|成年男声|男-通用场景
+海豚配音|zhisha|知莎|1597|成年女声|女-通用场景
+海豚配音|aimo|艾墨|1598|成年男声|男-有声书 情感
+海豚配音|aiying|艾颖|1599|童年男声|男-软萌童声 有声书
+海豚配音|aixiang|艾祥|1600|成年男声|男-磁性男声 有声书
+海豚配音|aiye|艾晔|1601|青年男声|男-青年男声 有声书
+海豚配音|aifan|艾凡|1603|成年女声|女-情感女生 有声书
+海豚配音|aide|艾德|1604|成年男声|男-新闻 有声书
+海豚配音|aihao|艾浩|1606|成年男声|男-资讯男声
+海豚配音|aiming|艾茗|1607|成年男声|男-诙谐男声
+海豚配音|aixiao|艾笑|1608|成年女声|女-资讯女声
+海豚配音|aichu|艾厨|1609|成年男声|男-舌尖男声
+海豚配音|aiqian|艾倩|1610|成年女声|女-资讯女声
+海豚配音|aishu|艾树|1611|成年男声|男-资讯男声
+海豚配音|airu|艾茹|1612|成年女声|女-新闻 资讯
+海豚配音|zhiqi|知琪|1613|成年女声|女-温柔女声
+海豚配音|zhichu|知厨|1614|成年男声|男-舌尖男声
+海豚配音|zhixiang|知祥|1615|成年男声|男-磁性男声
+海豚配音|zhijia|知佳|1616|成年女声|女-通用场景
+海豚配音|zhinan|知楠|1617|成年男声|男-广告资讯
+海豚配音|zhiqian|知倩|1618|成年女声|女-广告资讯
+海豚配音|zhiru|知茹|1619|成年女声|女-新闻 资讯
+海豚配音|zhide|知德|1620|成年男声|男-广告资讯
+海豚配音|zhifei|知飞|1621|成年男声|男-激昂解说
+海豚配音|zhilun|知伦|1622|成年男声|男-悬疑解说
+海豚配音|zhiwei|知薇|1623|成年女声|女-萝莉女声
+海豚配音|zhitian|知甜|1624|成年女声|女-甜美女声
+海豚配音|zhiqing|知青|1625|成年女声|女-中国台湾话女生
+海豚配音|haiqing|海青|1626|青年男声|男-阳光青年
+海豚配音|haimei|海美|1627|成年女声|女-通用场景
+海豚配音|haitong|海童|1628|童年男声|男-童声
+海豚配音|zizi|梓梓|1629|成年女声|女-超自然音色
+海豚配音|yangyang|炀炀|1630|青年男声|男-青年
+海豚配音|haizi|海梓|1631|成年女声|女-超自然音色
+海豚配音|ranran|燃燃|1632|成年女声|女-超自然音色
+海豚配音|haihu|海蝴|1633|成年女声|女-超自然音色
+海豚配音|hailun|海伦|1634|成年男声|男-通用场景
+海豚配音|haiwei|海薇|1635|成年女声|女-亲切自然
+海豚配音|chengcheng|诚诚|1636|成年男声|男-通用场景
+海豚配音|haijia|海佳|1637|成年女声|女-通用场景
+海豚配音|haixiang|海祥|1638|成年男声|男-译制片 自媒体
+海豚配音|lanxiaoyang|懒小羊|1639|成年女声|男-抖音热门
+海豚配音|haiqing-1640|海清|1640|成年女声|女-清新文艺
+海豚配音|haitian|海甜|1641|成年女声|女-鸡汤
+海豚配音|haizhi|海智|1642|成年男声|男-智慧老者
+海豚配音|hairu|海茹|1643|成年女声|女-慈爱姥姥
+海豚配音|haichang|海唱|1644|成年男声|男-说唱小哥
+海豚配音|haide|海德|1645|成年男声|男-活力解说
+海豚配音|jieshuoxiaomei|解说小美|1647|成年女声|男-抖音热门 影视解说小美
+海豚配音|haiwan|海纨|1648|青年男声|男-纨绔青年
+海豚配音|haiqi|海琪|1649|成年女声|女-直播
+海豚配音|haijuan|海卷|1650|成年男声|男-通用场景
+海豚配音|haida|海达|1651|成年男声|男-沉稳解说男
+海豚配音|haishu|海树|1652|成年男声|男-新闻播报
+海豚配音|haiying|海颖|1653|成年女声|女-知性姐姐
+海豚配音|haiyue|海悦|1654|青年男声|男-潇洒青年
+海豚配音|haimo|海墨|1655|成年男声|男-阳光男声
+海豚配音|haiyun|海云|1656|成年女声|女-活泼女声
+海豚配音|naiqimengwa|奶气萌娃|1657|成年男声|男-抖音热门 奶气萌娃
+海豚配音|haimianbaobao|海绵宝宝|1658|成年男声|抖音热门 动漫海绵 海绵宝宝
+海豚配音|paidaxing|派大星|1659|成年男声|抖音热门 动漫海星
+海豚配音|dongmanxiaoxinlabixiaoxin|动漫小新-蜡笔小新|1660|成年男声|抖音热门 动漫小新
+海豚配音|haihao|海浩|1661|童年男声|男-童声 抖音热门
+海豚配音|haixiao|海销|1662|成年男声|男-广告 直播 促销
+海豚配音|haiting|海婷|1663|成年女声|女-广告 直播 促销
+海豚配音|haishuo|海硕|1664|成年男声|男-磁性男声 广告
+海豚配音|nana|娜娜|1665|成年女声|女-新闻播报
+海豚配音|haigang|海刚|1666|成年男声|男-温柔小哥
+海豚配音|qiqi|琪琪|1667|少女音|女-温柔少女
+海豚配音|xinxin|欣欣|1668|成年女声|女-多场景多情感
+海豚配音|hailuo|海螺|1670|成年女声|女-小萝莉 有声书
+海豚配音|haiming|海明|1671|成年男声|男-通用赘婿 有声书
+海豚配音|ruirui|瑞瑞|1672|成年女声|女-少御 有声书
+海豚配音|haipeng|海鹏|1674|青年男声|男-质朴青年 有声书
+海豚配音|haili|海丽|1675|成年女声|女-温柔淑女 有声书
+海豚配音|huihui|辉辉|1676|青年男声|男-开朗青年 有声书
+海豚配音|feifei|菲菲|1677|成年女声|女-甜宠少御 有声书
+海豚配音|chenchen|晨晨|1678|青年男声|男-儒雅青年 有声书
+海豚配音|yueyue|悦悦|1679|成年女声|女-甜美 有声书
+海豚配音|lanlan|岚岚|1680|成年女声|女-知性女声 客服
+海豚配音|yanyan|岩岩|1681|成年男声|男-亲切男声 客服
+海豚配音|jieshuoxiaoshuaiduoqinggan|解说小帅-多情感|1682|成年男声|解说小帅-多情感
+海豚配音|yawen|雅文|1683|成年女声|女-知性女声 超自然 多情感
+海豚配音|yuerlang|于二郎|1685|成年男声|男-说书 有声书
+海豚配音|ruixia|蕊霞|1686|成年女声|女-温柔自然 有声书
+海豚配音|ruixia-1687|蕊夏|1687|成年女声|女-温柔 有声书
+海豚配音|ruixi|蕊兮|1688|成年女声|女-磁性 夜间电台 有声书
+海豚配音|ruiyan|蕊言|1689|成年女声|女-御姐音 有声书
+海豚配音|haixiao-1690|海晓|1690|成年男声|男-磁性 有声书
+海豚配音|hailingquan|海凌泉|1691|青年男声|男-青年 有声书
+海豚配音|hailuokui|海落葵|1692|成年男声|男-磁性 有声书
+海豚配音|yunhai|韵海|2117|成年女声|女-粤语
+海豚配音|yunhan|韵涵|2118|成年女声|女
+海豚配音|yunya|韵雅|2119|成年女声|女-东北
+海豚配音|yunshan|韵珊|2120|成年女声|女-长沙
+海豚配音|haixuan|海轩|2121|成年男声|男-郑州
+海豚配音|yunqing|韵晴|2122|成年女声|女-重庆
+海豚配音|yunxue|韵雪|2123|成年女声|女-湖南
+海豚配音|haijie|海杰|2124|成年男声|男-天津
+海豚配音|yunfei|韵菲|2125|成年女声|女-四川
+海豚配音|haichen|海辰|2126|成年男声|男-重庆
+海豚配音|yunting|韵婷|2127|成年女声|女-广东
+海豚配音|haiming-2128|海鸣|2128|成年男声|男-台普
+海豚配音|haihan|海瀚|2129|成年男声|男-港剧
+海豚配音|tianmeitaimei|甜美台妹|2130|成年女声|女-甜美台妹
+海豚配音|yunxin|韵馨|2131|成年女声|女-上海
+海豚配音|guangxibiaoge|广西表哥|2132|成年男声|男-广西表哥
+海豚配音|xiantongzhanggui|西安佟掌柜|2133|成年女声|女-西安佟掌柜
+海豚配音|haiyi-2135|海翼|2135|成年男声|男-东北老铁
+海豚配音|yunwei|韵薇|2136|成年女声|女-广西
+海豚配音|yunyan|韵妍|2138|成年女声|女-成都
+海豚配音|yunjie|韵洁|2139|成年女声|女-上海
+海豚配音|yunqi|韵琪|2140|成年女声|女-西安
+海豚配音|haize|海泽|2141|成年男声|男-湖南
+海豚配音|yunwan|韵婉|2142|成年女声|女-粤语
+海豚配音|yunrou|韵柔|2143|成年女声|女-粤语
+海豚配音|yunlian|韵莲|2144|成年女声|女-台湾
+海豚配音|yunying|韵莹|2145|成年女声|女-香港粤语
+海豚配音|yunyun|韵筠|2146|成年女声|女-粤语
+海豚配音|hairan|海然|2147|成年男声|男-东北
+海豚配音|cuijie|翠姐|2148|成年女声|女-东北
+海豚配音|xiaoyue|小玥|2149|成年女声|女-四川
+海豚配音|haikan|海侃|2150|成年男声|男-天津
+海豚配音|weiyu|唯宇|2151|成年女声|女-广告播报 电台 自然 温柔 多情感
+海豚配音|lemoziran|lemo-自然|2152|成年女声|女-英文 播报 新闻 听力
+海豚配音|lemobobao|lemo-播报|2154|成年女声|女-英文 播报 新闻 听力
+海豚配音|jiazhouxiaosheng|嘉州小生|2155|成年男声|男-多情感 解说 纪录片 有声书
+海豚配音|jiaheng|佳恒|2156|成年男声|男-多情感 解说 纪录片 有声书
+海豚配音|jiahengzhonglaonian|佳恒-中老年|2157|老年男声|男-多情感 解说 纪录片 有声书
+海豚配音|haiwenyuan|海文元|2158|成年男声|男-多情感 解说 纪录片 有声书
+海豚配音|haiqiushi|海秋石|2159|成年男声|男-多情感 解说 纪录片 有声书
+海豚配音|ruizelan|蕊泽兰|2161|成年女声|女-多情感 温柔女声 客服
+海豚配音|ruiqingdai|蕊青黛|2162|成年女声|女-戏感 温柔女声
+海豚配音|posundejiqi|破损的机器|2163|成年男声|男-机器
+海豚配音|zhiling|志玲|2165|成年女声|女-温柔女声 自然 电台 柔 多情感
+海豚配音|ruihan|蕊涵|2166|成年女声|女-电台 解说 纪录片 有声书
+海豚配音|ruilin|蕊林|2167|成年女声|女-电台 温柔 自然
+海豚配音|xiongmaorenyege|熊猫人-野哥|2168|成年男声|男-动画沙雕配音 熊猫人
+海豚配音|xiongmaorenxiaojun|熊猫人-小俊|2169|成年男声|男-动画沙雕配音 熊猫人
+海豚配音|ruiwenzhu|蕊文竹|2170|成年女声|女-知性女声 超自然 新闻 纪录片 多情感
+海豚配音|hainanxing|海南星|2171|成年男声|男-自然 纪录片 多情感
+海豚配音|yunduanpiaoxue|云端飘雪|2262|成年女声|女-温柔女声 自然 电台 新闻 多情感
+海豚配音|dabai|大白|2263|成年男声|男-多情感 解说 纪录片 有声书
+海豚配音|xiaobo|小博|2264|成年男声|男-多情感 解说 纪录片 有声书
+海豚配音|liuyi|刘亦|2265|成年男声|男-多情感 解说 纪录片 有声书
+海豚配音|xinxiaoxiao|新-晓晓|2266|成年女声|女 解说 新闻 广告宣传 情感故事
+海豚配音|xinxiaochenzhixingnvsheng|新-晓辰-知性女生|2267|成年女声|女-自然 解说 广告宣传 旁白
+海豚配音|xiaohanzhixingnvsheng|晓涵-知性女生|2270|成年女声|抖音热门 解说 广告宣传 旁白
+海豚配音|xiaoxiaoshanxifangyan|晓晓-陕西方言|2272|成年女声|解说 广告宣传 旁白
+海豚配音|xiaoyu|晓雨|2273|成年女声|解说 广告宣传 旁白
+海豚配音|maikeasejiangjun|麦克阿瑟将军|2277|成年男声|男 五星上将 纪录片 旁白
+海豚配音|yunyue|云悦|2284|成年女声|女-御姐 温柔女声 自然 电台 新闻 多情感
+海豚配音|haiyi|海亦|2285|成年男声|男-多情感 古代 解说 纪录片 有声书
+海豚配音|yunxijieshuoxiaoshuai|云希-解说小帅|2763|成年男声|解说小帅 抖音热门 影视 纪录片
+海豚配音|wenrouyujie|温柔御姐|2777|成年女声|成熟知性 御姐 温婉大方 情感
+海豚配音|zhengtaitongsheng|正太-童声|2778|童年男声|童声 正太儿童读物
+海豚配音|cixingnansheng|磁性男生|2779|成年男声|磁性男生 情感
+海豚配音|shejianshangzhongguo|舌尖上中国|2780|成年男声|舌尖上中国 美食纪录片 磁性
+海豚配音|wenrounvsheng|温柔女声|2781|成年女声|温柔 细腻
+海豚配音|xiaomengzhinentongsheng|晓萌-稚嫩童声|2782|童年女声|童声 稚嫩可爱 动漫 游戏
+海豚配音|xiaotongkeaitongsheng|晓彤-可爱童声|2783|童年女声|童声 情感 动漫 游戏
+海豚配音|xiaoxiaoduoqinggan|晓晓-多情感|2954|成年女声|女 解说 新闻 广告宣传 情感故事
+海豚配音|xiaoyiduoqingganertongyin|晓伊-多情感-儿童音|2955|童年女声|女 阅读 游戏 动漫
+海豚配音|yunxiaduoqingganertongyin|云夏-多情感-儿童音|2956|童年男声|男 解说 游戏 动漫
+海豚配音|yunfengduoqinggancixingnansheng|云枫-多情感-磁性男声|2957|成年男声|广告宣传 解说播报 百科
+海豚配音|yunyeduoqingganchengshunansheng|云野-多情感-成熟男声|2958|成年男声|解说 广告宣传 播报
+海豚配音|yunhaoduoqingganzhongniannansheng|云皓-多情感-中年男声|2959|成年男声|男 广告宣传 百科 解说
+海豚配音|yunzeduoqingganchengshuhunhou|云泽-多情感-成熟浑厚|2960|成年男声|男 纪录片 广告 旁白
+海豚配音|xiaochenduoqingganzhixingnvsheng|晓辰-多情感-知性女生|2961|成年女声|抖音热门 解说 广告宣传 旁白
+海豚配音|xiaomoduoqingganqingniannvsheng|晓墨-多情感-青年女声|2962|青年女声|广告 解说
+海豚配音|xiaoruiduoqingganlaoniannvsheng|晓睿-多情感-老年女声|2963|老年女声|沉稳 解说 百科 情感
+海豚配音|xiaohanduoqingganzhixingnvsheng|晓涵-多情感-知性女生|2964|成年女声|抖音热门 解说 广告宣传 旁白
+海豚配音|xiaomengduoqinggannianqingnvsheng|晓梦-多情感-年轻女声|2965|成年女声|女-年轻人广告 旁白
+海豚配音|xiaoshuangduoqingganertongyin|晓双-多情感-儿童音|2966|童年女声|女-儿童 动漫 游戏 解说
+海豚配音|maikeasejiangjunduoqinggan|麦克阿瑟将军-多情感|2967|成年男声|男 纪录片 广告 旁白
+海豚配音|dongwushijiezhaozhongxianglaoshi|动物世界-赵忠祥老师|2977|成年男声|男 纪录片 广告 旁白
+海豚配音|shalaxianxingban|沙拉-先行版|3008|成年女声|女-自然 自然笑声 多情感
+海豚配音|yawenjiuban|雅文-旧版|3099|成年女声|女-知性女声 超自然 多情感
+海豚配音|hainanxingjiuban|海南星-旧版|3100|成年男声|男-自然 纪录片 多情感
+海豚配音|ruixijiuban|蕊兮-旧版|3101|成年女声|女-磁性 夜间电台 有声书
+海豚配音|shaladuoqinggan|沙拉-多情感|3102|成年女声|女-自然 多情感
+海豚配音|nailongtanglong|奶龙_唐龙|3583|童年男声|男-儿童-奶龙
+海豚配音|dongwushijieremen|动物世界_热门|3584|成年男声|男 动物世界
+海豚配音|laodiechenglonglixianji|老爹_成龙历险记|3585|老年男声|男 -老年-老爹-成龙历险记
+海豚配音|hailingquan-2160|海凌泉|2160|成年男声|男-多情感 解说 纪录片 有声书
+海豚配音|aiyuan-1543|艾媛|1543|成年女声|女-知心姐姐 有声书
+海豚配音|aiya-1564|艾雅|1564|成年女声|女-严厉女声 客服
+海豚配音|aiyue-1566|艾悦|1566|成年女声|女-温柔女声 客服
+海豚配音|aijing-1568|艾婧|1568|成年女声|女-严厉女声 客服
+海豚配音|aiwei-1576|艾薇|1576|成年女声|女-萝莉女声
+海豚配音|ainan-1605|艾楠|1605|成年男声|男-广告 有声书
+海豚配音|yudong-275|宇栋|275|成年男声|男 客服 广告宣传
+海豚配音|yukang-286|宇康|286|成年男声|男 旁白
+海豚配音|yunhan-2137|韵涵|2137|成年女声|女-台普
+海豚配音|yunting-2134|韵婷|2134|成年女声|女-东北
+海豚配音|yujin-200|宇晋|200|成年男声|男 旁白 客服
+海豚配音|xiarong-1448|夏蓉|1448|成年女声|女
+海豚配音|gaoze-1456|高泽|1456|童年男声|男-儿童
+海豚配音|yunjie|云杰|2274|成年男声|解说 广告宣传 旁白
+海豚配音|yunyi|云逸|2275|成年男声|解说 广告宣传 旁白
+海豚配音|sunwukong|孙悟空|1440|成年男声|男
+海豚配音|xiaoyun|小云|1551|成年女声|女-通用场景
+海豚配音|xiaomei|小美|1569|成年女声|女-甜美女声 客服
+海豚配音|xiaoxue|小雪|111|成年女声|女
+海豚配音|qingcang|擎苍|1669|成年男声|男-多场景多情感
+海豚配音|xiaorou|晓柔|2271|成年女声|解说 广告宣传 旁白
+海豚配音|xionger|熊二|1436|成年男声|男
+海豚配音|aixia|艾夏|1550|成年女声|女-通用场景
+海豚配音|aiqi|艾琪|1557|成年女声|女-温柔女声
+海豚配音|aimei|艾美|1565|成年女声|女-甜美女声 客服

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 构建产物
+build/
+*.spec.bak
+
+# 测试包与临时文件
+v*_test/
+*.zip
+*.7z
+*.rar
+*.bak
+*.bak.*
+*.tmp
+*.names.json
+selftest*.txt
+
+# 日志
+*.log
+
+# 本地配置
+settings.json
+
+# 只保留发布版 exe
+dist/*
+!dist/MultiTTS-Pack-Manager-v3.20.exe
