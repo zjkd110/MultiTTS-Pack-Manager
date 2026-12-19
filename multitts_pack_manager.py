@@ -62,11 +62,30 @@ except Exception:  # pragma: no cover
     Image = None
 
 APP_TITLE = "语音包管理器"
-APP_VERSION = "v3.20"
+APP_VERSION = "v3.21"
 DEFAULT_AVATAR_ROOT = r"E:\驱动备份\离线语音"
 # 编辑/批量改字段里语速、音调的常用值；选择框仍可直接输入自定义数值
 SPEED_PRESETS = ("0.5", "0.8", "0.9", "1.0", "1.1", "1.2", "1.5", "1.8", "2.0", "2.5", "3.0")
 PITCH_PRESETS = ("0.8", "0.9", "1.0", "1.1", "1.2", "1.5", "2.0")
+
+
+def platform_for_item(it):
+    """识别单个音色所属平台；豆包 BDeTTS 离线包不能按引擎误判成百度。"""
+    engine = (it.get("engine") or "").strip()
+    label = it.get("engine_label") or ""
+    plat = platform_from_engine(engine, label)
+    hint = " ".join(str(it.get(k) or "") for k in ("pack", "pack_name", "path"))
+    if engine.casefold() in ("bdetts", "bdtts") and (
+            "豆包" in (hint + " " + label) or "doubao" in (hint + " " + label).casefold()):
+        return "豆包"
+    return plat
+
+
+def name_without_meta(value):
+    """去掉豆包/剪映音色名后面附带的「女 | 青年 | 温柔」等标签。"""
+    s = str(value or "").strip().strip(",，")
+    s = re.split(r"\s+[男女]\s*\|", s, maxsplit=1)[0]
+    return s.strip().strip(",，")
 
 
 def shorten_path(p, limit=42):
@@ -3121,8 +3140,11 @@ def update_engine_labels(src, mapping):
 
 def _attach_engine_labels(result):
     labels = result.get("engine_labels") or {}
+    pack_name = os.path.basename(result.get("path") or "")
     for it in result.get("items", []):
         it["engine_label"] = labels.get(it.get("engine") or "", "")
+        if pack_name:
+            it.setdefault("pack", pack_name)
     return result
 
 
@@ -3852,6 +3874,18 @@ def self_test():
     check(platform_from_engine("doubao", "") == "豆包", "doubao 识别为豆包平台")
     check(NAME_LIB.lookup("", "multi_male_qingcang_v3_uranus_bigtts", "豆包") == "擎苍",
           "豆包 3.0 的擎苍能查到")
+    check(NAME_LIB.lookup("", "wen-rou-tao-zi", "豆包") == "温柔桃子",
+          "豆包 App 的温柔桃子能查到")
+    app_entry = NAME_LIB.lookup_entry("", "yang-guang-tian-mei", "豆包")
+    check(app_entry and app_entry["name"] == "阳光甜妹"
+          and app_entry["voice"] == "青年女声" and "女·青年·温柔" in app_entry["desc"],
+          "豆包 App 的阳光甜妹带音色/描述")
+    check(platform_for_item({"engine": "bdetts", "pack": "豆包AI(105).zip"}) == "豆包",
+          "豆包 BDeTTS 离线包不误判成百度")
+    check(platform_for_item({"engine": "bdetts", "pack": "百度离线包.zip"}) == "百度",
+          "百度 BDeTTS 离线包仍识别为百度")
+    check(name_without_meta("温柔桃子 女 | 青年 | 温柔") == "温柔桃子",
+          "豆包名称后面的音色标签能清掉")
     pack = os.path.join(tmp, "测试配置包.zip")
     with zipfile.ZipFile(pack, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("config.yaml", SELFTEST_CONFIG)
@@ -5085,7 +5119,7 @@ def main_gui(uitest=False):
         if key and state.get("aliases", {}).get(key):
             return None
         name = it.get("name") or ""
-        plat = platform_from_engine(it.get("engine"), it.get("engine_label"))
+        plat = platform_for_item(it)
         return NAME_LIB.lookup_entry("" if is_placeholder(name) else name,
                                      it.get("code") or "", plat)
 
@@ -6293,7 +6327,12 @@ def main_gui(uitest=False):
             old_name = it.get("name") or ""
             new_name = entry["name"]
             if old_name and not is_placeholder(old_name) and _has_cjk(old_name):
-                new_name = old_name  # 已经是中文名，不覆盖，只补描述
+                # 已是中文名时默认不覆盖自定义名称；但如果只是名称库中文名后面
+                # 多带了「女 | 青年 | 温柔」这类标签，则清成名称库里的干净名称。
+                if name_without_meta(old_name) == entry["name"]:
+                    new_name = entry["name"]
+                else:
+                    new_name = old_name
             new_desc = (entry.get("desc") or entry.get("voice") or "").strip()
             name_changed = bool(new_name and new_name != old_name)
             desc_changed = bool(new_desc and new_desc != (it.get("desc") or ""))
