@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-MultiTTS / BDeTTS 离线语音包管理器（Windows 桌面版）v3.20
+MultiTTS / BDeTTS 离线语音包管理器（Windows 桌面版）v3.32
 
 真实包结构（MultiTTS 体系）：
     config.yaml                         引擎 → Speaker 列表（code / name / desc / avatar / gender / speed / volume）
@@ -22,17 +22,17 @@ MultiTTS / BDeTTS 离线语音包管理器（Windows 桌面版）v3.20
  9. config 只有占位（如一行 bdetts:）、音色全在 sougou/acoustic 里时，一键按模型补出音色并登记引擎
  10. 自动补描述：按音色名称里的特征词补“成熟大叔 / 清朗男声 / 文艺少年”这类描述，只填空的
  11. 按试听补描述：给每个音色一段 wav，量基频和语速，再按测量值出描述（不靠名字猜）
- 12. 导出/提取时按性别 + 年龄感补头像（从有头像的语音包里攒素材库）；标签名支持批量改
+ 12. 导出/提取时按性别 + 年龄感补头像（从有头像的语音包里攒素材库）
  13. 列表检索：关键字 + 引擎 / 性别 / 头像 / 缺模型筛选，点表头排序
- 14. 批量改字段：勾选多条一次改性别/类型/语言/语速/音量/音调/采样率/描述
+ 14. 批量改音色信息：勾选多条一次改名称/描述/性别/类型/语言/语速/音量/音调/采样率；名称和描述都支持前加、后加、替换
  15. 素材库头像墙：缩略图筛选、黑名单、把选中头像一次配给多条音色
  16. 重复代号一键修：保留第一个，其余改 code_2/3，模型头像一起改名
  17. 清理缺模型音色：另存新包时删掉没有模型文件的配置条目
- 18. 合并多个包：按引擎代码合并 config/engines；同引擎同代号自动加 _2/_3，头像和模型跟着改名
- 18. 备份管理：列出 .bak / .bak.时间戳，可恢复或删除
- 19. 导出清单 CSV：按当前筛选结果导出，Excel 直接打开
- 20. 编辑音色时保存前可先看字段 diff，再决定写不写
- 21. 本地配置：输出目录、头像素材库、导出补头像开关存进 settings.json，下次启动自动读回
+ 18. 合并多个包：按引擎代码合并 config/engines；同引擎同代号自动加 _2/_3，头像和模型跟着改名；选包/预览/保存用第 1/2/3 步标注，窗口记住上次目录
+ 19. 备份管理：列出 .bak / .bak.时间戳，可恢复或删除
+ 20. 导出清单 CSV：按当前筛选结果导出，Excel 直接打开
+ 21. 编辑音色时保存前可先看字段 diff，再决定写不写
+ 22. 本地配置：输出目录、头像素材库、导出补头像开关、上次合并目录存进 settings.json，下次启动自动读回
  22. 名称库：内置/外部《中文TTS发音人名称库.txt》，按平台+代号/拼音把 XiaoXiao 这类拼音名自动显示成中文；可单条或批量改 config，歧义不硬猜
 
 命令行：
@@ -53,7 +53,7 @@ import threading
 import time
 import zipfile
 
-from tts_name_lib import (NAME_LIB, NAME_LIB_PATH, is_placeholder,
+from tts_name_lib import (NAME_LIB, NAME_LIB_PATH, clean_description, is_placeholder,
                           platform_from_engine)
 
 try:
@@ -62,7 +62,7 @@ except Exception:  # pragma: no cover
     Image = None
 
 APP_TITLE = "语音包管理器"
-APP_VERSION = "v3.21"
+APP_VERSION = "v3.32"
 DEFAULT_AVATAR_ROOT = r"E:\驱动备份\离线语音"
 # 编辑/批量改字段里语速、音调的常用值；选择框仍可直接输入自定义数值
 SPEED_PRESETS = ("0.5", "0.8", "0.9", "1.0", "1.1", "1.2", "1.5", "1.8", "2.0", "2.5", "3.0")
@@ -86,6 +86,19 @@ def name_without_meta(value):
     s = str(value or "").strip().strip(",，")
     s = re.split(r"\s+[男女]\s*\|", s, maxsplit=1)[0]
     return s.strip().strip(",，")
+
+
+def apply_text_mode(old, mode, text):
+    """按「不改 / 前面加 / 后面加 / 替换为」生成新文本；不改时原样返回。"""
+    old = str(old or "")
+    text = str(text or "")
+    if mode == "前面加":
+        return text + old
+    if mode == "后面加":
+        return old + text
+    if mode == "替换为":
+        return text
+    return old
 
 
 def shorten_path(p, limit=42):
@@ -116,7 +129,7 @@ def load_settings(path=None):
     """读取本地配置；不存在或损坏时回退默认值，返回 (配置, 错误说明)。"""
     p = path or settings_path()
     data = {"version": 1, "output_dir": "", "avatar_root": DEFAULT_AVATAR_ROOT,
-            "auto_avatar": True}
+            "auto_avatar": True, "merge_dir": "", "keep_selected_on_search": True}
     try:
         with open(p, "r", encoding="utf-8-sig") as fh:
             raw = json.load(fh)
@@ -135,6 +148,12 @@ def load_settings(path=None):
     auto = raw.get("auto_avatar")
     if isinstance(auto, bool):
         data["auto_avatar"] = auto
+    keep_sel = raw.get("keep_selected_on_search")
+    if isinstance(keep_sel, bool):
+        data["keep_selected_on_search"] = keep_sel
+    merge_dir = raw.get("merge_dir")
+    if isinstance(merge_dir, str):
+        data["merge_dir"] = merge_dir.strip()
     return data, ""
 
 
@@ -149,6 +168,8 @@ def save_settings(data, path=None):
         "output_dir": str(data.get("output_dir") or "").strip(),
         "avatar_root": str(data.get("avatar_root") or DEFAULT_AVATAR_ROOT).strip(),
         "auto_avatar": bool(data.get("auto_avatar", True)),
+        "merge_dir": str(data.get("merge_dir") or "").strip(),
+        "keep_selected_on_search": bool(data.get("keep_selected_on_search", True)),
     }
     tmp = p + ".tmp"
     try:
@@ -163,6 +184,21 @@ def save_settings(data, path=None):
             except OSError:
                 pass
     return p
+
+
+def merge_start_dir(state):
+    """合并窗口的起始目录：上次合并目录 > 输出目录 > 当前包目录 > 当前目录。"""
+    for key in ("merge_dir", "outdir"):
+        d = str((state or {}).get(key) or "").strip()
+        if d and os.path.isdir(d):
+            return d
+    p = str((state or {}).get("path") or "").strip()
+    if p:
+        d = os.path.dirname(os.path.abspath(p))
+        if os.path.isdir(d):
+            return d
+    return os.getcwd()
+
 
 VOICE_MAP = {
     "bv001": "通用女声", "bv002": "通用男声", "bv004": "开朗青年", "bv009": "知性女生",
@@ -285,6 +321,37 @@ def fit_dialog(dlg, width, height, parent=None, pad_x=48, pad_y=90):
     x = max(0, min(x, sw - w))
     y = max(0, min(y, sh - h))
     dlg.geometry("%dx%d+%d+%d" % (w, h, x, y))
+
+
+def safe_close_dialog(win):
+    """先撤焦点/释放 grab/withdraw，再 destroy。
+
+    Tk 9.0.x 在 Windows 上偶尔会在销毁仍持有焦点的 Entry/Combobox 对话框时
+    于 tcl9tk90.dll 里 0xc0000005 崩溃（改标签名点确认后闪退）。先让主窗口
+    接回焦点并撤下对话框，能稳定规避这一原生崩溃。
+    """
+    parent = getattr(win, "master", None)
+    try:
+        win.grab_release()
+    except Exception:
+        pass
+    try:
+        win.withdraw()
+    except Exception:
+        pass
+    if parent is not None:
+        try:
+            parent.focus_force()
+        except Exception:
+            pass
+    try:
+        win.update_idletasks()
+    except Exception:
+        pass
+    try:
+        win.destroy()
+    except Exception:
+        pass
 
 
 # --------------------------------------------------------------------------
@@ -786,7 +853,8 @@ def scan_pack(path):
                         av_entry = by_stem.get(code.lower())
                         if av_entry:
                             av = av_entry.rsplit("/", 1)[-1]
-                    clean_desc = _clean_val(blk["fields"].get("desc", {}).get("value"))
+                    raw_desc = _clean_val(blk["fields"].get("desc", {}).get("value"))
+                    clean_desc = clean_description(raw_desc)
                     clean_locale = _clean_val(blk["fields"].get("locale", {}).get("value"))
                     items.append({
                         "key": "%s\u001f%s" % (ename, code),
@@ -795,6 +863,7 @@ def scan_pack(path):
                         "code": code,
                         "name": _clean_val(blk["fields"].get("name", {}).get("value")),
                         "desc": clean_desc,
+                        "desc_was_prefixed": raw_desc != clean_desc,
                         "gender": _clean_val(blk["fields"].get("gender", {}).get("value")),
                         "speed": _clean_val(blk["fields"].get("speed", {}).get("value")),
                         "volume": _clean_val(blk["fields"].get("volume", {}).get("value")),
@@ -1011,7 +1080,8 @@ def _model_dir_index(infos):
     return idx
 
 
-def build_config_pack(src, dst, keep_keys=None, drop_keys=None, drop_orphan_files=True):
+def build_config_pack(src, dst, keep_keys=None, drop_keys=None, drop_orphan_files=True,
+                      engine_labels=None):
     """
     按 config 条目生成新包。
     keep_keys / drop_keys 里是 item["key"]。
@@ -1041,6 +1111,14 @@ def build_config_pack(src, dst, keep_keys=None, drop_keys=None, drop_orphan_file
 
     cfg_entry, cfg_text = _read_zip_config(src)
     new_cfg = remove_speakers_from_text(cfg_text, removed_keys) if removed_keys else cfg_text
+
+    eng_entry, eng_text, eng_payload = "engines.yaml", None, None
+    if engine_labels:
+        eng_meta = read_engines_yaml(src)
+        eng_entry = eng_meta.get("entry") or "engines.yaml"
+        eng_text, _changed, _added = _engine_labels_text(eng_meta.get("text"), engine_labels)
+        if eng_text is not None:
+            eng_payload = eng_text.encode("utf-8")
 
     # 需要删除的文件/目录；同时做字节跳动 MultiTTS 路径兼容
     drop_entries = set()
@@ -1112,6 +1190,7 @@ def build_config_pack(src, dst, keep_keys=None, drop_keys=None, drop_orphan_file
     zin = zipfile.ZipFile(src)
     try:
         written = set()
+        eng_written = False
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
             for info in zin.infolist():
                 n = info.filename
@@ -1130,6 +1209,9 @@ def build_config_pack(src, dst, keep_keys=None, drop_keys=None, drop_orphan_file
                     continue
                 if name == cfg_entry:
                     payload = new_cfg.encode("utf-8")
+                elif eng_payload is not None and name == eng_entry:
+                    payload = eng_payload
+                    eng_written = True
                 elif n.endswith("/"):
                     _zip_ensure_dirs(zout, name, written)
                     if name not in written:
@@ -1140,6 +1222,10 @@ def build_config_pack(src, dst, keep_keys=None, drop_keys=None, drop_orphan_file
                     payload = zin.read(info)
                 _zip_ensure_dirs(zout, name, written)
                 zout.writestr(name, payload)
+            if eng_payload is not None and not eng_written:
+                _zip_ensure_dirs(zout, eng_entry, written)
+                zout.writestr(eng_entry, eng_payload)
+                eng_written = True
     except Exception:
         if os.path.exists(tmp):
             try:
@@ -1197,10 +1283,11 @@ def build_folder_pack(src, dst, drop_ids=None, keep_ids=None):
     return {"output": dst, "scan": check}
 
 
-def build_pack(src, dst, drop_keys=None, keep_keys=None):
+def build_pack(src, dst, drop_keys=None, keep_keys=None, engine_labels=None):
     scan = scan_pack(src)
     if scan["mode"] == "config":
-        return build_config_pack(src, dst, keep_keys=keep_keys, drop_keys=drop_keys)
+        return build_config_pack(src, dst, keep_keys=keep_keys, drop_keys=drop_keys,
+                                 engine_labels=engine_labels)
     if scan["mode"] == "folder":
         return build_folder_pack(src, dst, drop_ids=drop_keys, keep_ids=keep_keys)
     raise ValueError("该包没有可识别的音色结构")
@@ -1226,6 +1313,51 @@ def _safe_file_stem(value):
     """把音色代号变成安全的文件名主干，避免 Windows/Android 非法字符。"""
     s = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "_", str(value or "")).strip(" .")
     return s or "voice"
+
+
+def selection_export_name(src, labels, count):
+    """勾选导出文件名：保留原包开头的【离线】等前缀，再拼标签名和数量。
+
+    例：【离线】 BDeTTS - 豆包AI(105)+剪映(2).zip，勾选 10 个「豆包AI」音色
+        -> 【离线】 豆包AI - 豆包AI(10).zip
+    多标签时用「、」连接，数量写在「勾选(N)」里。
+    """
+    base = os.path.splitext(os.path.basename(str(src or "")))[0]
+    m = re.match(r"^\s*(【[^】]{1,16}】)\s*", base)
+    prefix = (m.group(1) + " ") if m else ""
+    clean = []
+    for value in labels or []:
+        s = re.sub(r"\s+", " ", str(value or "")).strip()
+        if s and s not in clean:
+            clean.append(s)
+    if not clean:
+        return _safe_file_stem(base + "_勾选导出") + ".zip"
+    tag = "、".join(clean)
+    if len(clean) == 1:
+        stem = "%s - %s(%d)" % (tag, tag, max(0, int(count)))
+    else:
+        stem = "%s - 勾选(%d)" % (tag, max(0, int(count)))
+    if len(prefix + stem) > 110:
+        stem = stem[:110 - len(prefix)].rstrip(" .-")
+    return _safe_file_stem(prefix + stem) + ".zip"
+
+
+def export_engine_label_map(items):
+    """导出/精简后，让新包的 engines.yaml 标签名跟着留下的音色走。
+
+    返回 {内部代码: 标签名}。同一代码下留下多个标签时用「、」合并，
+    因为 MultiTTS 一个引擎代码只能显示一个页签名。
+    """
+    groups = {}
+    for it in items or []:
+        engine = (it.get("engine") or "").strip()
+        label = (it.get("engine_label") or "").strip()
+        if not engine or not label:
+            continue
+        bucket = groups.setdefault(engine, [])
+        if label not in bucket:
+            bucket.append(label)
+    return {engine: "、".join(labels) for engine, labels in groups.items() if labels}
 
 
 def _split_engines_entries(text):
@@ -2520,7 +2652,7 @@ def list_backups(path):
 def export_inventory_csv(scan, dst):
     """把当前扫描结果导成 CSV（UTF-8 BOM，Excel 直接打开不乱码）。"""
     import csv
-    cols = ("引擎", "标签显示名", "代号", "名称", "描述", "性别", "类型", "语言",
+    cols = ("内部代码", "标签名", "代号", "名称", "描述", "性别", "类型", "语言",
             "语速", "音量", "音调", "采样率", "头像", "模型文件数", "模型大小(B)", "状态")
     n = 0
     with open(dst, "w", newline="", encoding="utf-8-sig") as fh:
@@ -3088,6 +3220,48 @@ def update_engine_label(src, code, new_name):
     return {"added": tgt is None, "entry": meta["entry"]}
 
 
+def _engine_labels_text(text, mapping):
+    """纯文本改写 engines.yaml 的 name；返回 (新文本, 改动数, 新增数)。"""
+    clean = {}
+    for code, name in (mapping or {}).items():
+        name = (name or "").strip()
+        if not name:
+            continue
+        if not re.fullmatch(r"[A-Za-z0-9_\-\.]+", code or ""):
+            raise ValueError("引擎代码只能用字母、数字、下划线、短横线、点")
+        clean[code] = name
+    if not clean:
+        return text, 0, 0
+    if text is None:
+        text = ("!!org.nobody.multitts.tts.engine.EngineConfig\nengines:\n"
+                + "".join("- code: %s\n  name: %s\n" % (c, format_scalar(n))
+                          for c, n in clean.items()))
+        return text, 0, len(clean)
+    engines = _parse_engines_text(text)
+    lines = text.splitlines(keepends=True)
+    eol = "\r\n" if any(l.endswith("\r\n") for l in lines) else "\n"
+    by_code = {e["code"]: e for e in engines}
+    added = 0
+    for code, name in clean.items():
+        tgt = by_code.get(code)
+        if tgt is None:
+            if lines and not lines[-1].endswith(("\n", "\r")):
+                lines[-1] = lines[-1] + eol
+            lines.append("- code: %s%s" % (code, eol))
+            lines.append("  name: %s%s" % (format_scalar(name), eol))
+            added += 1
+        elif tgt["name_line"] is not None:
+            old = lines[tgt["name_line"]]
+            indent = old[:len(old) - len(old.lstrip())]
+            lines[tgt["name_line"]] = "%sname: %s%s" % (
+                indent, format_scalar(name), _line_eol(old))
+        else:
+            old = lines[tgt["code_line"]]
+            lines.insert(tgt["code_line"] + 1,
+                         "  name: %s%s" % (format_scalar(name), _line_eol(old)))
+    return "".join(lines), len(clean) - added, added
+
+
 def update_engine_labels(src, mapping):
     """一次改写多个引擎的标签名：mapping = {引擎代码: 新名字}。
 
@@ -3366,7 +3540,7 @@ def diagnose_pack(path, deep=True):
             add("error", "no_voices_autofill",
                 "config.yaml 里没有音色条目，但包里有 %d 个可用模型" % plan["count"],
                 "App 读到空列表，导入会失败。可以按 %s/acoustic 下的模型自动补出 %d 条音色"
-                "并登记引擎 %s" % (plan["engines"][0], plan["count"],
+                "并登记标签页 %s" % (plan["engines"][0], plan["count"],
                                    "、".join(plan["engines"])), fix=True)
         elif models:
             add("warn", "no_voices", "config.yaml 里没有音色条目",
@@ -3415,7 +3589,7 @@ def diagnose_pack(path, deep=True):
             "建议只用字母数字下划线：%s" % "、".join(weird_code[:4]))
     dups = [v for v in seen_codes.values() if len(v) > 1]
     if dups:
-        add("warn", "dup_code", "同一个引擎里有 %d 组重复代号" % len(dups),
+        add("warn", "dup_code", "同一个标签页里有 %d 组重复代号" % len(dups),
             "App 里会互相覆盖，只能手动改：%s" % "、".join(d[0] for d in dups[:4]))
     if bad_gender:
         add("warn", "bad_gender", "有 %d 个性别值不合法" % len(bad_gender),
@@ -3461,10 +3635,10 @@ def diagnose_pack(path, deep=True):
         if rec["online"] == rec["n"]:
             continue
         if rec["ok"] == 0:
-            add("info", "engine_no_model", "引擎 %s 的音色都没有模型文件" % engine,
+            add("info", "engine_no_model", "标签页 %s 的音色都没有模型文件" % engine,
                 "%d 个音色在 App 里会没声音；如果这是“配置合集”包可以忽略" % rec["n"])
         elif rec["miss"]:
-            add("warn", "voice_no_model", "引擎 %s 有 %d 个音色缺模型" % (engine, len(rec["miss"])),
+            add("warn", "voice_no_model", "标签页 %s 有 %d 个音色缺模型" % (engine, len(rec["miss"])),
                 "这些音色点了没声音：%s%s" % ("、".join(rec["miss"][:5]),
                                             " …" if len(rec["miss"]) > 5 else ""))
 
@@ -3484,17 +3658,17 @@ def diagnose_pack(path, deep=True):
         missing = [e for e in cfg_engines if e not in codes]
         if missing:
             add("error", "engine_not_registered",
-                "config 里的引擎没在 engines.yaml 注册：%s" % "、".join(missing[:5]),
-                "App 找不到这个引擎，整段音色都会显示不出来", fix=True)
+                "config 里的标签页没在 engines.yaml 注册：%s" % "、".join(missing[:5]),
+                "App 找不到这个标签页，整段音色都会显示不出来", fix=True)
         if etext and any(k in etext.lower() for k in ("你的密钥", "your_key", "your-key",
                                                       "your_api_key", "api_key_here")):
             add("warn", "engine_key_placeholder",
-                "在线引擎的 URL 里还是示例密钥（你的密钥）",
+                "在线标签页的 URL 里还是示例密钥（你的密钥）",
                 "能导入、列表也能显示，但试听会请求失败；先把 engines.yaml 里的 key 换成真实值")
     else:
         if parsed["engines"]:
             add("info", "no_engines_yaml", "包内没有 engines.yaml",
-                "App 会用内置引擎表；只有自己新造的引擎名才会失效")
+                "App 会用内置标签页表；只有自己新造的标签名才会失效")
 
     if zero_files:
         add("info", "zero_files", "有 %d 个 0 字节文件" % zero_files, "通常是压缩时产生的空文件")
@@ -3705,7 +3879,7 @@ def repair_pack(src, dst=None):
                                      e["name"], AUTOFILL_ENGINES.get(e["name"], e["name"])))
                     added.append(e["name"])
             if added:
-                applied.append("在 engines.yaml 补登记 %d 个引擎：%s" % (
+                applied.append("在 engines.yaml 补登记 %d 个标签页：%s" % (
                     len(added), "、".join(added[:5])))
 
         seen = set()
@@ -3880,12 +4054,38 @@ def self_test():
     check(app_entry and app_entry["name"] == "阳光甜妹"
           and app_entry["voice"] == "青年女声" and "女·青年·温柔" in app_entry["desc"],
           "豆包 App 的阳光甜妹带音色/描述")
+    check(clean_description("豆包App；女·青年·温柔") == "女·青年·温柔",
+          "名称库描述里的“豆包App；”前缀会去掉")
+    check(all("豆包App" not in (e.get("desc") or "") for e in NAME_LIB.entries),
+          "名称库所有描述都不含“豆包App；”前缀")
     check(platform_for_item({"engine": "bdetts", "pack": "豆包AI(105).zip"}) == "豆包",
           "豆包 BDeTTS 离线包不误判成百度")
     check(platform_for_item({"engine": "bdetts", "pack": "百度离线包.zip"}) == "百度",
           "百度 BDeTTS 离线包仍识别为百度")
     check(name_without_meta("温柔桃子 女 | 青年 | 温柔") == "温柔桃子",
           "豆包名称后面的音色标签能清掉")
+    check(apply_text_mode("温柔桃子", "前面加", "【豆包AI】") == "【豆包AI】温柔桃子",
+          "批量改音色名：前面加前缀")
+    check(apply_text_mode("温柔桃子", "后面加", "（豆包）") == "温柔桃子（豆包）",
+          "批量改音色名：后面加后缀")
+    check(apply_text_mode("温柔桃子", "替换为", "桃子") == "桃子"
+          and apply_text_mode("温柔桃子", "不改", "X") == "温柔桃子",
+          "批量改音色名：替换 / 不改")
+    check(selection_export_name(
+        r"E:\离线语音\【离线】 BDeTTS - 豆包AI(105)+剪映(2).zip",
+        ["豆包AI"], 10) == "【离线】 豆包AI - 豆包AI(10).zip",
+        "勾选导出按标签名和数量命名")
+    check(selection_export_name(
+        r"E:\离线语音\【离线】 BDeTTS - 豆包AI(105)+剪映(2).zip",
+        ["豆包AI", "剪映"], 12) == "【离线】 豆包AI、剪映 - 勾选(12).zip",
+        "勾选导出跨标签时列出多个标签名")
+    check(export_engine_label_map([
+        {"engine": "bdetts", "engine_label": "豆包AI"}]) == {"bdetts": "豆包AI"},
+        "导出时标签名跟着选中音色走")
+    check(export_engine_label_map([
+        {"engine": "bdetts", "engine_label": "豆包AI"},
+        {"engine": "bdetts", "engine_label": "剪映"}]) == {"bdetts": "豆包AI、剪映"},
+        "同一代码跨标签导出时合并页签名")
     pack = os.path.join(tmp, "测试配置包.zip")
     with zipfile.ZipFile(pack, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("config.yaml", SELFTEST_CONFIG)
@@ -3909,6 +4109,14 @@ def self_test():
     check(aa["avatar_entry"] == "sougou/avatar/aa.png", "头像路径解析正确")
     check(aa["size"] == 4096 and aa["files"] == 1, "模型占用统计正确")
     check("licence" not in {it["code"] for it in s["items"]}, "licence.dat 不被当成音色")
+
+    label_pack = os.path.join(tmp, "导出改标签.zip")
+    keep_ab = [it["key"] for it in s["items"]
+               if it["engine"] == "sougou" and it["code"] in ("aa", "bb")]
+    build_pack(pack, label_pack, keep_keys=keep_ab,
+               engine_labels={"sougou": "女小说旁白"})
+    check(scan_pack(label_pack)["engine_labels"].get("sougou") == "女小说旁白",
+          "导出时把 engines.yaml 的页签名一起改写")
 
     # 改名称（只改一行，其余字节不变）
     _, text0 = config_text_of(pack)
@@ -4416,13 +4624,15 @@ def self_test():
     check(r["added"] == 1, "批量改标签：缺的引擎会补登记")
 
     # 批量改字段 / 重复代号 / 缺模型 / 备份 / 清单
-    r = batch_update_speakers(av_pack, [("sougou", "mv", {"gender": "0", "speed": "1.2"}),
+    r = batch_update_speakers(av_pack, [("sougou", "mv", {"gender": "0", "speed": "1.2",
+                                                           "name": "大叔甲"}),
                                         ("sougou", "mb", {"speed": "0.9"})])
     sc = scan_pack(av_pack)
     by_code2 = {x["code"]: x for x in sc["items"]}
-    check(r["fields"] >= 3 and by_code2["mv"]["gender"] == "0"
-          and by_code2["mv"]["speed"] == "1.2" and by_code2["mb"]["speed"] == "0.9",
-          "批量改字段：一次写入多个音色的多个字段")
+    check(r["fields"] >= 4 and by_code2["mv"]["gender"] == "0"
+          and by_code2["mv"]["speed"] == "1.2" and by_code2["mb"]["speed"] == "0.9"
+          and by_code2["mv"]["name"] == "大叔甲",
+          "批量改字段：一次写入多个音色的多个字段（含音色名）")
     arcs = batch_replace_avatars(av_pack, [
         {"engine": "sougou", "code": "mv", "data": png_lady, "name": "mv.png"},
         {"engine": "sougou", "code": "mb", "data": png_lady, "name": "mb.png"}])
@@ -4473,16 +4683,23 @@ def self_test():
     # 本地配置持久化
     cfgp = os.path.join(tmp, "cfg", "settings.json")
     save_settings({"output_dir": r"D:\导出", "avatar_root": r"E:\头像",
-                   "auto_avatar": False}, cfgp)
+                   "auto_avatar": False, "merge_dir": r"E:\微软包"}, cfgp)
     got, err = load_settings(cfgp)
     check(not err and got["output_dir"] == r"D:\导出"
           and got["avatar_root"] == r"E:\头像" and got["auto_avatar"] is False
+          and got["merge_dir"] == r"E:\微软包"
           and not os.path.exists(cfgp + ".tmp"),
           "本地配置：保存后可原样读回，没留下临时文件")
     miss, err2 = load_settings(os.path.join(tmp, "cfg", "none.json"))
     check(err2 == "" and miss["output_dir"] == ""
           and miss["avatar_root"] == DEFAULT_AVATAR_ROOT
-          and miss["auto_avatar"] is True, "本地配置：文件不存在时用默认值")
+          and miss["auto_avatar"] is True and miss["merge_dir"] == "",
+          "本地配置：文件不存在时用默认值")
+    check(merge_start_dir({"merge_dir": tmp, "outdir": r"D:\导出"}) == tmp
+          and merge_start_dir({"merge_dir": "", "outdir": tmp}) == tmp
+          and merge_start_dir({"merge_dir": "", "outdir": "", "path":
+                               os.path.join(tmp, "包.zip")}) == tmp,
+          "合并窗口：优先记住上次目录，其次输出目录/当前包目录")
     badp = os.path.join(tmp, "cfg", "bad.json")
     with open(badp, "w", encoding="utf-8") as fh:
         fh.write("{bad")
@@ -4813,7 +5030,7 @@ def enable_windows_file_drop(widget, callback):
 
 def main_gui(uitest=False):
     import tkinter as tk
-    from tkinter import ttk, filedialog, messagebox, simpledialog
+    from tkinter import ttk, filedialog, messagebox
 
     try:
         import ctypes
@@ -4863,6 +5080,8 @@ def main_gui(uitest=False):
         "auto_descs": {},
         "auto_avatar": bool(settings["auto_avatar"]),
         "avatar_root": settings["avatar_root"] or DEFAULT_AVATAR_ROOT,
+        "merge_dir": settings.get("merge_dir") or None,
+        "keep_selected_on_search": bool(settings.get("keep_selected_on_search", True)),
         "icon_sig": None, "thumbs": {}, "sort": None, "engine_code_by_disp": {},
         "sel_lbl": None, "busy_lbl": None,
     }
@@ -4905,7 +5124,7 @@ def main_gui(uitest=False):
         if len(zips) > 1:
             try:
                 log("拖入了 %d 个包，先载入第一个：%s" % (len(zips), os.path.basename(zips[0])))
-                log("要合并多个包，请点「合并多个包…」。")
+                log("要合并多个包，请点「多选合并成一个包…」。")
             except Exception:
                 pass
         path_var.set(zips[0])
@@ -4931,6 +5150,11 @@ def main_gui(uitest=False):
             disable_windows_file_drop(root)
         except Exception:
             pass
+        # 主窗口关闭时，先按同一套安全顺序收掉所有子对话框，
+        # 避免直接 root.destroy() 连带销毁仍持有焦点的输入框。
+        for w in list(root.winfo_children()):
+            if isinstance(w, tk.Toplevel):
+                safe_close_dialog(w)
         root.destroy()
 
     try:
@@ -4939,7 +5163,7 @@ def main_gui(uitest=False):
         pass
 
     # -------- 中部：列表 + 预览 --------
-    mid = ttk.LabelFrame(root, text="音色列表（点「选」列勾选，双击名称单元格编辑）", padding=8)
+    mid = ttk.LabelFrame(root, text="音色列表（点「选」列勾选，双击任意行编辑）", padding=8)
     mid.pack(fill="both", expand=True, padx=12, pady=(4, 6))
 
     info_lbl = ttk.Label(mid, text="尚未载入语音包", foreground="#555")
@@ -4953,6 +5177,7 @@ def main_gui(uitest=False):
     filt2 = ttk.Frame(filt)
     filt2.pack(fill="x", pady=(3, 0))
     kw_var = tk.StringVar()
+    keep_sel_var = tk.BooleanVar(value=state["keep_selected_on_search"])
     f_engine = tk.StringVar(value="全部")
     f_gender = tk.StringVar(value="全部")
     f_avatar = tk.StringVar(value="全部")
@@ -4961,12 +5186,14 @@ def main_gui(uitest=False):
     ttk.Label(filt1, text="搜索").pack(side="left")
     kw_entry = ttk.Entry(filt1, textvariable=kw_var, width=20)
     kw_entry.pack(side="left", padx=(4, 10))
-    ttk.Label(filt1, text="引擎").pack(side="left")
+    ttk.Label(filt1, text="标签名").pack(side="left")
     engine_combo = ttk.Combobox(filt1, textvariable=f_engine, width=16, state="readonly",
                                 values=("全部",))
     engine_combo.pack(side="left", padx=(4, 10))
     count_lbl = ttk.Label(filt1, text="", foreground="#555")
     count_lbl.pack(side="left", padx=(6, 0))
+    ttk.Checkbutton(filt1, text="搜索换词保留勾选", variable=keep_sel_var,
+                    command=lambda: set_keep_selected()).pack(side="left", padx=(10, 0))
     ttk.Label(filt2, text="性别").pack(side="left")
     ttk.Combobox(filt2, textvariable=f_gender, width=6, state="readonly",
                  values=("全部", "女", "男", "未知")).pack(side="left", padx=(4, 10))
@@ -4977,13 +5204,29 @@ def main_gui(uitest=False):
     ttk.Combobox(filt2, textvariable=f_model, width=7, state="readonly",
                  values=("全部", "缺模型", "正常")).pack(side="left", padx=(4, 10))
     ttk.Separator(filt2, orient="vertical").pack(side="left", fill="y", padx=(2, 8))
-    b1 = ttk.Button(filt2, text="全选", width=7, command=lambda: (state.__setitem__(
-        "selected", {it["key"] for it in visible_items()}), refresh_tree()))
-    b2 = ttk.Button(filt2, text="全不选", width=7, command=lambda: (state.__setitem__(
-        "selected", set()), refresh_tree()))
-    b3 = ttk.Button(filt2, text="反选", width=7, command=lambda: (state.__setitem__(
-        "selected", {it["key"] for it in visible_items()} - state["selected"]),
-        refresh_tree()))
+    def select_all_visible_click():
+        visible = {it["key"] for it in visible_items()}
+        if keep_sel_var.get():
+            state["selected"].update(visible)
+        else:
+            state["selected"] = visible
+        refresh_tree()
+
+    def select_none_click():
+        state["selected"] = set()
+        refresh_tree()
+
+    def invert_visible_click():
+        visible = {it["key"] for it in visible_items()}
+        if keep_sel_var.get():
+            state["selected"].symmetric_difference_update(visible)
+        else:
+            state["selected"] = visible - state["selected"]
+        refresh_tree()
+
+    b1 = ttk.Button(filt2, text="全选", width=7, command=select_all_visible_click)
+    b2 = ttk.Button(filt2, text="全不选", width=7, command=select_none_click)
+    b3 = ttk.Button(filt2, text="反选", width=7, command=invert_visible_click)
     b4 = ttk.Button(filt2, text="全部音色转中文名", width=20,
                     command=lambda: do_name_library(force_all=True))
     for _b in (b1, b2, b3, b4):
@@ -4995,6 +5238,8 @@ def main_gui(uitest=False):
         f_gender.set("全部")
         f_avatar.set("全部")
         f_model.set("全部")
+        if not keep_sel_var.get():
+            state["selected"].clear()
         refresh_tree()
 
     ttk.Button(filt1, text="清空", width=6, command=reset_filters).pack(side="right")
@@ -5004,13 +5249,30 @@ def main_gui(uitest=False):
 
     _filter_job = {"id": None}
 
+    def set_keep_selected():
+        keep = bool(keep_sel_var.get())
+        state["keep_selected_on_search"] = keep
+        if not keep:
+            state["selected"].clear()
+            refresh_tree()
+        try:
+            persist_settings()
+        except Exception:
+            pass
+
     def schedule_filter(*_a):
         try:
             if _filter_job["id"]:
                 root.after_cancel(_filter_job["id"])
         except Exception:
             pass
-        _filter_job["id"] = root.after(220, refresh_tree)
+
+        def apply_search_filter():
+            if not keep_sel_var.get():
+                state["selected"].clear()
+            refresh_tree()
+
+        _filter_job["id"] = root.after(220, apply_search_filter)
 
     kw_var.trace_add("write", schedule_filter)
     for _cb in (engine_combo,):
@@ -5063,7 +5325,7 @@ def main_gui(uitest=False):
     tree = ttk.Treeview(tree_wrap, columns=cols, show="tree headings", selectmode="browse",
                         height=6)
     heads = (("#0", "头像", 56, "center"), ("sel", "选", 44, "center"),
-             ("engine", "引擎", 96, "center"), ("code", "ID / 代码", 180, "center"),
+             ("engine", "标签名", 112, "center"), ("code", "ID / 代码", 180, "center"),
              ("name", "名称", 130, "w"), ("desc", "描述", 280, "w"),
              ("size", "模型占用", 90, "e"))
     for cid, text, width, anchor in heads:
@@ -5166,9 +5428,10 @@ def main_gui(uitest=False):
         auto_desc = state.get("auto_descs", {}).get(key)
         lbl = it.get("engine_label") or ""
         if lbl and lbl != it["engine"]:
-            lines = ["标签：%s（引擎代码 %s）" % (lbl, it["engine"]), "ID：%s" % it["code"]]
+            lines = ["标签：%s（内部代码 %s）" % (lbl, it["engine"]), "ID：%s" % it["code"]]
         else:
-            lines = ["引擎：%s" % (it["engine"] or "（目录包）"), "ID：%s" % it["code"]]
+            lines = ["标签：%s" % (it.get("engine_label") or it["engine"] or "（目录包）"),
+                     "ID：%s" % it["code"]]
         lines.append("名称：%s" % (alias or auto or it["name"] or "（未配置）"))
         if alias and it["name"]:
             lines.append("包内：%s" % it["name"])
@@ -5370,7 +5633,7 @@ def main_gui(uitest=False):
         if scan["mode"] == "config":
             engs = scan["engines"]
             eng_txt = ", ".join(engs[:6]) + (" 等 %d 个" % len(engs) if len(engs) > 6 else "")
-            text = ("共 %d 个音色 · %d 个引擎（%s）· 包内 %d 个文件 · 压缩包 %s · 头像 %d 张" % (
+            text = ("共 %d 个音色 · %d 个标签（%s）· 包内 %d 个文件 · 压缩包 %s · 头像 %d 张" % (
                 total, len(engs), eng_txt,
                 scan["entry_count"], human_size(scan["zip_size"]), scan["icon_count"]))
         elif scan["mode"] == "folder":
@@ -5408,10 +5671,11 @@ def main_gui(uitest=False):
         row = tree.identify_row(event.y)
         if not row:
             return
+        if tree.identify_column(event.x) == "#1":
+            return "break"
         tree.selection_set(row)
         show_preview(row)
-        if tree.identify_column(event.x) == "#4":
-            do_edit(row)
+        do_edit(row)
         return "break"
 
     def on_select(event=None):
@@ -5510,7 +5774,7 @@ def main_gui(uitest=False):
     def _rate_label(text):
         return RATE_MAP.get(_rate_key(text), text or "")
 
-    def do_edit(key=None, is_new=False):
+    def do_edit(key=None, is_new=False, on_close=None):
         scan = state["scan"]
         if not scan or scan["mode"] is None:
             messagebox.showwarning(APP_TITLE, "请先载入一个语音包 ZIP。")
@@ -5574,8 +5838,8 @@ def main_gui(uitest=False):
             e.grid(row=r, column=c, columnspan=span, sticky="we", pady=(0, 2), padx=(0, 12))
             return e
 
-        # 第 0 行：引擎代码（config 的分组）+ 标签显示名（engines.yaml 的 name）
-        lab("引擎", 0, 0)
+        # 第 0 行：页签代码（config 的分组）+ 标签名（engines.yaml 的 name）
+        lab("页签代码", 0, 0)
         if scan["mode"] == "config":
             eng_vals = list(dict.fromkeys(list(scan["engines"]) + [it["engine"] or "bdetts"]))
             eng_combo = ttk.Combobox(f, textvariable=engine_var, width=16,
@@ -5644,7 +5908,7 @@ def main_gui(uitest=False):
 
         note_row = 10
         if is_new:
-            ttk.Label(f, text="新建只写 config 条目；模型文件请在 MultiTTS 里按引擎要求放好",
+            ttk.Label(f, text="新建只写 config 条目；模型文件请在 MultiTTS 里按标签页要求放好",
                       wraplength=780, justify="left", **hint).grid(
                           row=note_row, column=0, columnspan=4, sticky="w", pady=(10, 0))
             note_row += 1
@@ -5656,9 +5920,9 @@ def main_gui(uitest=False):
             note_row += 1
         if scan["mode"] == "config" and not is_new:
             ttk.Label(f, text="标签名 = App 顶部页签文字（engines.yaml 的 name）。"
-                              "改引擎＝把音色搬到那个页签，模型和头像一起搬；"
+                              "换页签代码＝把音色搬到那个页签，模型和头像一起搬；"
                               "改代号会同步改名模型文件和同名头像。"
-                              "在线 param 由引擎决定：微软/剪映通常就是发音人代号；"
+                              "在线 param 由平台决定：微软/剪映通常就是发音人代号；"
                               "讯飞配音是数字发音人 ID 或 @style（配 extendUI 选风格）。",
                       wraplength=780, justify="left", **hint).grid(
                           row=note_row, column=0, columnspan=4, sticky="w", pady=(6, 0))
@@ -5716,8 +5980,33 @@ def main_gui(uitest=False):
             engine = (engine_var.get().strip() if scan["mode"] == "config"
                       else (it["engine"] or ""))
             if not engine:
-                messagebox.showwarning(APP_TITLE, "引擎不能为空。", parent=dlg)
+                messagebox.showwarning(APP_TITLE, "页签代码不能为空。", parent=dlg)
                 return
+            if not re.fullmatch(r"[A-Za-z0-9_\-\.]+", engine):
+                messagebox.showwarning(APP_TITLE, "页签代码只能用字母、数字、下划线、短横线、点。", parent=dlg)
+                return
+            label_val = label_var.get().strip() if scan["mode"] == "config" else ""
+            old_label = ((scan.get("engine_labels") or {}).get(engine, "")
+                         if scan["mode"] == "config" else "")
+            if old_label and not label_val:
+                messagebox.showwarning(
+                    APP_TITLE, "标签名不能为空。\n\n"
+                               "要清空这个页签的显示名，请直接改 engines.yaml 的 name；"
+                               "这里留空不会保存。", parent=dlg)
+                return
+            alias_val = alias_var.get().strip()
+            old_alias = ((state.get("aliases") or {}).get(key, "") if key else "")
+            if not is_new and engine != (it["engine"] or ""):
+                known = set(scan.get("engines") or []) | {"bdetts", "sougou", "isstts"}
+                if engine not in known and not messagebox.askyesno(
+                        APP_TITLE,
+                        "页签代码不是显示名，而是 MultiTTS 的引擎代码。\n\n"
+                        "代码 %s 如果 MultiTTS 里没有对应引擎驱动，"
+                        "导入后可能不显示，或能显示但没声音。\n"
+                        "同一个 bdetts 代码下的音色，也不能靠改代码拆成两个页签。\n\n"
+                        "仍要按这个新代码保存吗？" % engine,
+                        parent=dlg):
+                    return
 
             fields = {
                 "name": name_var.get().strip(),
@@ -5731,7 +6020,7 @@ def main_gui(uitest=False):
                 "sampleRate": _rate_key(rate_var.get()),
             }
             param_val = param_var.get().strip()
-            if param_val and param_val != (it.get("param") or "").strip():
+            if param_val != (it.get("param") or "").strip():
                 fields["param"] = param_val
             if fields["type"] == "1" and not param_val:
                 if (it.get("param") or "").strip():
@@ -5758,17 +6047,24 @@ def main_gui(uitest=False):
                 if code != it["code"]:
                     diffs.append("· 代号：%s → %s（模型/头像文件名一起改）" % (it["code"], code))
                 if engine != (it["engine"] or ""):
-                    diffs.append("· 引擎：%s → %s（模型/头像搬到新引擎目录）" % (
+                    diffs.append("· 页签代码：%s → %s（模型/头像搬到新页签目录）" % (
                         it["engine"] or "目录", engine))
+                old_label = (scan.get("engine_labels") or {}).get(engine, "")
+                if label_val and label_val != old_label:
+                    diffs.append("· 标签名：%s → %s" % (old_label or "（空）", label_val))
+                if alias_val != old_alias:
+                    diffs.append("· 备注名：%s → %s" % (old_alias or "（空）", alias_val or "（空）"))
+                if staged["data"]:
+                    diffs.append("· 头像：%s → %s" % (
+                        it.get("avatar") or "（无）", staged["name"] or "新头像"))
                 if diffs and not messagebox.askyesno(
                         APP_TITLE, "这次会做这些改动：\n\n%s\n\n确认写入？" % "\n".join(diffs), parent=dlg):
                     return
                 if not diffs:
                     append_log("%s 没有字段变化" % code)
-                    dlg.destroy()
+                    safe_close_dialog(dlg)
                     return
 
-            alias_val = alias_var.get().strip()
             aliases = dict(state.get("aliases", load_names(scan["path"])))
             msgs = []
             cur_key = key
@@ -5778,7 +6074,7 @@ def main_gui(uitest=False):
                 if is_new:
                     for other in scan["items"]:
                         if other["engine"] == engine and other["code"].lower() == code.lower():
-                            raise ValueError("引擎 %s 下已经有代号 %s 了" % (engine, code))
+                            raise ValueError("页签 %s 下已经有代号 %s 了" % (engine, code))
                     add_fields = {k: v for k, v in fields.items() if v != ""}
                     _, n, added = save_speaker(scan["path"], engine, code, add_fields,
                                               allow_add=True)
@@ -5795,7 +6091,7 @@ def main_gui(uitest=False):
                         cur_key = new_key
                     if engine_now != it["engine"]:
                         mv = move_speaker_engine(scan["path"], it["engine"], code, engine_now)
-                        msgs.append("移到引擎 %s（搬文件 %d 个）" % (
+                        msgs.append("移到页签 %s（搬文件 %d 个）" % (
                             engine_now, len(mv["moved_files"])))
                         if not mv["config"]:
                             msgs.append("它原本没有配置条目，只搬了模型文件")
@@ -5826,7 +6122,6 @@ def main_gui(uitest=False):
                         entry = replace_icon_folder(scan["path"], code, staged["data"])
                     msgs.append("头像写入 %s" % entry)
 
-                label_val = label_var.get().strip() if scan["mode"] == "config" else ""
                 if label_val:
                     old_label = (scan.get("engine_labels") or {}).get(engine_now, "")
                     if label_val != old_label:
@@ -5846,7 +6141,7 @@ def main_gui(uitest=False):
             if key and cur_key and key != cur_key and key in state["selected"]:
                 state["selected"].discard(key)
                 state["selected"].add(cur_key)
-            dlg.destroy()
+            safe_close_dialog(dlg)
             state["scan"] = scan_pack(scan["path"])
             state["aliases"] = load_names(scan["path"])
             refresh_tree()
@@ -5857,15 +6152,25 @@ def main_gui(uitest=False):
             append_log("已保存 %s：%s" % (code, "；".join(msgs)), "ok")
 
         ttk.Button(bar, text="确认", command=do_confirm).pack(side="right", padx=(8, 0))
-        ttk.Button(bar, text="取消", command=dlg.destroy).pack(side="right")
+        ttk.Button(bar, text="取消", command=lambda: safe_close_dialog(dlg)).pack(side="right")
         if not is_new:
             ttk.Checkbutton(bar, text="保存前预览改动", variable=diff_var).pack(
                 side="left", padx=(0, 8))
-            ttk.Button(bar, text="另存为新音色", command=lambda: (dlg.destroy(),
+            ttk.Button(bar, text="另存为新音色", command=lambda: (safe_close_dialog(dlg),
                                                          do_edit(is_new=True))).pack(side="left")
         dlg.update_idletasks()
         fit_dialog(dlg, dlg.winfo_reqwidth(), dlg.winfo_reqheight() + 24, root)
+        dlg.lift()
         code_entry.focus_set()
+        if on_close:
+            def _notify_closed(event=None):
+                if event is not None and event.widget is not dlg:
+                    return
+                try:
+                    root.after_idle(on_close)
+                except Exception:
+                    pass
+            dlg.bind("<Destroy>", _notify_closed, add="+")
 
     def do_replace_avatar():
         scan = state["scan"]
@@ -5995,6 +6300,8 @@ def main_gui(uitest=False):
         if os.path.exists(dst) and not messagebox.askyesno(APP_TITLE, "输出文件已存在，覆盖？\n%s" % dst):
             return
         drop = sorted(state["selected"])
+        remaining = [it for it in scan["items"] if it["key"] not in set(drop)]
+        label_map = export_engine_label_map(remaining)
         if not messagebox.askyesno(
                 APP_TITLE, "将从新包删除 %d 个音色，原包不动，继续？\n\n%s" % (
                     len(drop), "\n".join("· %s / %s" % (item_of(k)["engine"], item_of(k)["code"])
@@ -6005,9 +6312,11 @@ def main_gui(uitest=False):
 
         def job():
             # 只读源包、另存新包，不需要 .bak；避免 100MB+ 包每次导出都复制一份
-            r = build_pack(src, dst, drop_keys=drop)
+            r = build_pack(src, dst, drop_keys=drop, engine_labels=label_map)
             n, total = fill_export_avatars(r["output"])
             log("完成：%s" % r["output"])
+            if label_map:
+                log("输出标签名：%s" % "；".join("%s=%s" % (k, v) for k, v in label_map.items()))
             if n:
                 log("按性别/年龄感补了 %d 个头像（素材库 %d 张）" % (n, total))
             log("剩余音色 %d 个，包内剩余文件 %d 个" % (
@@ -6038,12 +6347,16 @@ def main_gui(uitest=False):
                            % (label, state.get("aliases", {}).get(key) or it.get("name") or "（未配置）")):
             return
         log("开始精简：删除 %s" % label)
+        remaining = [x for x in scan["items"] if x["key"] != key]
+        label_map = export_engine_label_map(remaining)
 
         def job():
             # 只读源包、另存新包，不需要 .bak
-            r = build_pack(src, dst, drop_keys=[key])
+            r = build_pack(src, dst, drop_keys=[key], engine_labels=label_map)
             n, total = fill_export_avatars(r["output"])
             log("完成：%s" % r["output"])
+            if label_map:
+                log("输出标签名：%s" % "；".join("%s=%s" % (k, v) for k, v in label_map.items()))
             if n:
                 log("按性别/年龄感补了 %d 个头像（素材库 %d 张）" % (n, total))
             log("剩余音色 %d 个，包内剩余文件 %d 个" % (
@@ -6060,23 +6373,38 @@ def main_gui(uitest=False):
             messagebox.showinfo(APP_TITLE, "还没有勾选任何音色。")
             return
         src = scan["path"]
-        dst = out_path(src, "_勾选导出")
+        keep = sorted(state["selected"])
+        chosen_items = [item_of(key) for key in keep if item_of(key)]
+        labels = []
+        for it in chosen_items:
+            label = (it.get("engine_label") or it.get("engine") or "").strip()
+            if label and label not in labels:
+                labels.append(label)
+        label_map = export_engine_label_map(chosen_items)
+        dst = os.path.join(
+            state["outdir"] or os.path.dirname(src),
+            selection_export_name(src, labels, len(keep)))
         if os.path.exists(dst) and not messagebox.askyesno(APP_TITLE, "输出文件已存在，覆盖？\n%s" % dst):
             return
-        keep = sorted(state["selected"])
         if not messagebox.askyesno(
                 APP_TITLE, "把勾选的 %d 个音色导出为一个新包？\n"
-                           "新包只包含这 %d 个音色，未勾选的音色不会带入；原包不改动。"
-                           % (len(keep), len(keep))):
+                           "新包只包含这 %d 个音色，未勾选的音色不会带入；原包不改动。\n\n"
+                           "输出标签名：%s\n输出文件名：%s"
+                           % (len(keep), len(keep),
+                              "、".join("%s=%s" % (k, v) for k, v in label_map.items()) or "（不修改）",
+                              os.path.basename(dst))):
             return
-        log("开始导出勾选为一个新包：%d 个音色" % len(keep))
+        log("开始导出勾选为一个新包：%d 个音色 → %s" % (
+            len(keep), os.path.basename(dst)))
 
         def job():
             # 只读源包、另存新包，不需要 .bak
-            r = build_pack(src, dst, keep_keys=keep)
+            r = build_pack(src, dst, keep_keys=keep, engine_labels=label_map)
             n, total = fill_export_avatars(r["output"])
             if n:
                 log("按性别/年龄感补了 %d 个头像（素材库 %d 张）" % (n, total))
+            if label_map:
+                log("输出标签名：%s" % "；".join("%s=%s" % (k, v) for k, v in label_map.items()))
             log("完成：%s（剩余 %d 个音色）" % (r["output"], len(scan_pack(r["output"])["items"])))
 
         run_async(job)
@@ -6106,13 +6434,16 @@ def main_gui(uitest=False):
                 alias = state.get("aliases", {}).get(k, "")
                 stem = extract_pack_stem(it, alias)
                 dst = _unique_output(os.path.join(outdir, stem + ".zip"))
-                r = build_pack(src, dst, keep_keys=[k])
+                label_map = export_engine_label_map([it])
+                r = build_pack(src, dst, keep_keys=[k], engine_labels=label_map)
                 n, total = fill_export_avatars(r["output"])
                 names = state.get("aliases", {})
                 if names.get(k):
                     save_names(dst, {r["scan"]["items"][0]["key"] if r["scan"]["items"] else k:
                                      names[k]})
                 log("已生成 %s" % os.path.basename(r["output"]))
+                if label_map:
+                    log("  输出标签名：%s" % "、".join(label_map.values()))
                 if n:
                     log("  按性别/年龄感补了 %d 个头像（素材库 %d 张）" % (n, total))
 
@@ -6150,16 +6481,86 @@ def main_gui(uitest=False):
         dlg = tk.Toplevel(root)
         dlg.title("标签管理（App 顶部的页签）")
         dlg.transient(root)
-        fit_dialog(dlg, 600, 470, root)
+        fit_dialog(dlg, 760, 620, root)
         top = ttk.Frame(dlg, padding=(12, 10, 12, 4))
         top.pack(fill="x")
-        ttk.Label(top, text="标签名 = App 顶部页签文字（engines.yaml 的 name），双击一行改名。",
-                  wraplength=560).pack(anchor="w")
+        ttk.Label(top, text="标签名 = App 顶部页签文字（engines.yaml 的 name），双击上方一行改名；"
+                            "下方音色双击打开编辑，右键可改所属标签。\n"
+                            "标签名不是音色标签：同一个内部代码（如 bdetts）只能有一个页签，改名拆不出第二个页签。\n"
+                            "要批量改音色名称 / 描述，请回主列表勾选音色，用「批量工具 → 批量改音色信息…」。",
+                  wraplength=720).pack(anchor="w")
+
+        def attach_entry_menu(entry):
+            """给输入框加右键菜单，避免只能靠快捷键粘贴。"""
+            menu = tk.Menu(entry, tearoff=0)
+            menu.add_command(label="剪切", command=lambda: entry.event_generate("<<Cut>>"))
+            menu.add_command(label="复制", command=lambda: entry.event_generate("<<Copy>>"))
+            menu.add_command(label="粘贴", command=lambda: entry.event_generate("<<Paste>>"))
+            menu.add_separator()
+            menu.add_command(label="全选", command=lambda: entry.selection_range(0, "end"))
+            menu.add_command(label="清空", command=lambda: entry.delete(0, "end"))
+
+            def popup(event):
+                try:
+                    entry.focus_set()
+                    menu.tk_popup(event.x_root, event.y_root)
+                finally:
+                    try:
+                        menu.grab_release()
+                    except Exception:
+                        pass
+
+            entry.bind("<Button-3>", popup)
+            entry.bind("<Control-a>", lambda e: (entry.selection_range(0, "end"), "break")[1])
+            entry.bind("<Control-A>", lambda e: (entry.selection_range(0, "end"), "break")[1])
+
+        def ask_tag_name(parent, code, initial):
+            """带右键粘贴的标签名输入框，替换系统 simpledialog 的英文 OK/Cancel。"""
+            box = tk.Toplevel(parent)
+            box.title("改标签名")
+            box.transient(parent)
+            box.resizable(False, False)
+            result = {"value": None}
+            body = ttk.Frame(box, padding=(14, 12, 14, 10))
+            body.pack(fill="both", expand=True)
+            ttk.Label(body, text="「%s」在 App 顶部显示成：" % code).pack(anchor="w")
+            var = tk.StringVar(value=initial or "")
+            ent = ttk.Entry(body, textvariable=var, width=48)
+            ent.pack(fill="x", pady=(8, 2))
+            attach_entry_menu(ent)
+            ttk.Label(body, text="可右键剪切 / 复制 / 粘贴，或按 Ctrl+A 全选；只改显示名，不拆分同一内部代码的音色。",
+                      foreground="#666", wraplength=420).pack(anchor="w", pady=(0, 8))
+
+            def ok():
+                new = var.get().strip()
+                if not new:
+                    messagebox.showwarning(APP_TITLE, "标签名不能为空。", parent=box)
+                    return
+                result["value"] = new
+                safe_close_dialog(box)
+
+            def cancel():
+                safe_close_dialog(box)
+
+            bf = ttk.Frame(body)
+            bf.pack(fill="x", pady=(4, 0))
+            ttk.Button(bf, text="确定", command=ok).pack(side="left")
+            ttk.Button(bf, text="取消", command=cancel).pack(side="right")
+            box.bind("<Return>", lambda e: ok())
+            box.bind("<Escape>", lambda e: cancel())
+            box.protocol("WM_DELETE_WINDOW", cancel)
+            fit_dialog(box, 500, 250, parent)
+            ent.focus_set()
+            ent.selection_range(0, "end")
+            box.grab_set()
+            parent.wait_window(box)
+            return result["value"]
+
         body = ttk.Frame(dlg, padding=(12, 4, 12, 4))
         body.pack(fill="both", expand=True)
-        tv = ttk.Treeview(body, columns=("code", "label", "n"), show="headings", height=12)
-        for col, text, width in (("code", "引擎代码（config 分组）", 200),
-                                 ("label", "标签显示名", 210),
+        tv = ttk.Treeview(body, columns=("label", "code", "n"), show="headings", height=8)
+        for col, text, width in (("label", "标签名", 320),
+                                 ("code", "内部代码（config 分组）", 240),
                                  ("n", "音色数", 80)):
             tv.heading(col, text=text)
             tv.column(col, width=width, anchor="w" if col != "n" else "center")
@@ -6167,6 +6568,25 @@ def main_gui(uitest=False):
         tv.configure(yscrollcommand=sb.set)
         tv.pack(side="left", fill="both", expand=True)
         sb.pack(side="right", fill="y")
+
+        vf = ttk.LabelFrame(dlg, text="主列表已勾选的音色（0，双击编辑 / 右键改标签）", padding=(8, 4))
+        vf.pack(fill="x", padx=12, pady=(4, 2))
+        voice_tv = ttk.Treeview(vf, columns=("name", "code", "label"),
+                                show="headings", height=4)
+        for col, text, width in (("name", "音色名", 300),
+                                 ("code", "代号", 220),
+                                 ("label", "标签名", 220)):
+            voice_tv.heading(col, text=text)
+            voice_tv.column(col, width=width, anchor="w")
+        vsb = ttk.Scrollbar(vf, command=voice_tv.yview)
+        voice_tv.configure(yscrollcommand=vsb.set)
+        voice_tv.pack(side="left", fill="x", expand=True)
+        vsb.pack(side="right", fill="y")
+        voice_engines = {}
+
+        def selected_items():
+            return [it for it in state["scan"]["items"]
+                    if it["key"] in state.get("selected", set())]
 
         def fill():
             tv.delete(*tv.get_children())
@@ -6176,24 +6596,27 @@ def main_gui(uitest=False):
                 counts[it["engine"]] = counts.get(it["engine"], 0) + 1
             for e in state["scan"]["engines"]:
                 tv.insert("", "end", iid=e,
-                          values=(e, labels.get(e, "（未写 name，App 里显示代码）"),
+                          values=(labels.get(e, "（未写标签名，显示内部代码）"), e,
                                   counts.get(e, 0)))
+            voice_tv.delete(*voice_tv.get_children())
+            voice_engines.clear()
+            chosen = selected_items()
+            for it in chosen:
+                iid = str(it.get("key") or "")
+                if not iid:
+                    continue
+                engine = it.get("engine") or ""
+                voice_engines[iid] = engine
+                voice_tv.insert(
+                    "", "end", iid=iid,
+                    values=(it.get("name") or "（未命名）", it.get("code") or "",
+                            labels.get(engine, "（未写标签名，显示内部代码）")))
+            vf.configure(text="主列表已勾选的音色（%d，双击编辑 / 右键改标签）" % len(chosen))
 
-        def rename(event=None):
-            sel = tv.selection()
-            if not sel:
-                messagebox.showinfo(APP_TITLE, "先选一行。", parent=dlg)
-                return
-            code = sel[0]
+        def rename_engine(code):
             cur = (state["scan"].get("engine_labels") or {}).get(code, "")
-            new = simpledialog.askstring("改标签名",
-                                         "「%s」在 App 顶部显示成：" % code,
-                                         initialvalue=cur, parent=dlg)
+            new = ask_tag_name(dlg, code, cur)
             if new is None:
-                return
-            new = new.strip()
-            if not new:
-                messagebox.showwarning(APP_TITLE, "标签名不能为空。", parent=dlg)
                 return
             try:
                 update_engine_label(state["scan"]["path"], code, new)
@@ -6205,64 +6628,62 @@ def main_gui(uitest=False):
             fill()
             append_log("标签 %s 改名为「%s」" % (code, new), "ok")
 
-        def batch():
-            bd = tk.Toplevel(dlg)
-            bd.title("批量改标签名")
-            bd.transient(dlg)
-            fit_dialog(bd, 460, 480, dlg)
-            ttk.Label(bd, text="一次改多个页签文字；留空表示不改。写 engines.yaml 的 name。",
-                      wraplength=420, padding=(12, 10, 12, 4)).pack(anchor="w")
-            wrap = ttk.Frame(bd, padding=(12, 0, 12, 0))
-            wrap.pack(fill="both", expand=True)
-            canvas = tk.Canvas(wrap, highlightthickness=0)
-            sb2 = ttk.Scrollbar(wrap, command=canvas.yview)
-            inner = ttk.Frame(canvas)
-            canvas.create_window((0, 0), window=inner, anchor="nw")
-            canvas.configure(yscrollcommand=sb2.set)
-            inner.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
-            canvas.pack(side="left", fill="both", expand=True)
-            sb2.pack(side="right", fill="y")
-            labels = state["scan"].get("engine_labels") or {}
-            vars_ = {}
-            for i, e in enumerate(state["scan"]["engines"]):
-                ttk.Label(inner, text=e, width=16).grid(row=i, column=0, sticky="w", pady=2)
-                v = tk.StringVar(value=labels.get(e, ""))
-                ttk.Entry(inner, textvariable=v, width=28).grid(row=i, column=1, padx=(6, 0), pady=2)
-                vars_[e] = v
+        def rename(event=None):
+            sel = tv.selection()
+            if not sel:
+                messagebox.showinfo(APP_TITLE, "先选一行。", parent=dlg)
+                return
+            rename_engine(sel[0])
 
-            def save():
-                mapping = {}
-                for e, v in vars_.items():
-                    new = v.get().strip()
-                    if new and new != (labels.get(e) or ""):
-                        mapping[e] = new
-                if not mapping:
-                    bd.destroy()
-                    return
+        def rename_from_voice(event=None):
+            sel = voice_tv.selection()
+            if not sel:
+                return
+            code = voice_engines.get(sel[0]) or ""
+            if code:
+                rename_engine(code)
+
+        def edit_voice(event=None):
+            """双击音色列表打开编辑；保存/取消后刷新标签管理里的音色清单。"""
+            sel = voice_tv.selection()
+            if not sel:
+                return
+            key = sel[0]
+            item = next((x for x in state["scan"]["items"] if x["key"] == key), None)
+            if not item:
+                return
+
+            def after_edit():
+                if dlg.winfo_exists():
+                    fill()
+
+            do_edit(key, on_close=after_edit)
+
+        def voice_menu(event):
+            row = voice_tv.identify_row(event.y)
+            if not row:
+                return
+            voice_tv.selection_set(row)
+            menu = tk.Menu(voice_tv, tearoff=0)
+            menu.add_command(label="编辑音色…", command=edit_voice)
+            menu.add_command(label="改所属标签…", command=rename_from_voice)
+            try:
+                menu.tk_popup(event.x_root, event.y_root)
+            finally:
                 try:
-                    update_engine_labels(state["scan"]["path"], mapping)
-                except Exception as ex:
-                    messagebox.showerror(APP_TITLE, "批量改名失败：%s" % ex, parent=bd)
-                    return
-                bd.destroy()
-                state["scan"] = scan_pack(state["scan"]["path"])
-                refresh_tree()
-                fill()
-                append_log("批量改标签：%s" % "、".join("%s→%s" % (k, v)
-                                                     for k, v in mapping.items()), "ok")
-
-            b2 = ttk.Frame(bd, padding=(12, 6, 12, 10))
-            b2.pack(fill="x")
-            ttk.Button(b2, text="保存全部", command=save).pack(side="left")
-            ttk.Button(b2, text="取消", command=bd.destroy).pack(side="right")
+                    menu.grab_release()
+                except Exception:
+                    pass
 
         tv.bind("<Double-1>", rename)
+        voice_tv.bind("<Double-1>", edit_voice)
+        voice_tv.bind("<Button-3>", voice_menu)
         fill()
         bar = ttk.Frame(dlg, padding=(12, 4, 12, 10))
         bar.pack(fill="x")
-        ttk.Button(bar, text="改显示名…", command=rename).pack(side="left")
-        ttk.Button(bar, text="批量改…", command=batch).pack(side="left", padx=(6, 0))
-        ttk.Button(bar, text="关闭", command=dlg.destroy).pack(side="right")
+        ttk.Button(bar, text="改标签名…", command=rename).pack(side="left")
+        ttk.Button(bar, text="编辑选中音色…", command=edit_voice).pack(side="left", padx=(6, 0))
+        ttk.Button(bar, text="关闭", command=lambda: safe_close_dialog(dlg)).pack(side="right")
 
     def do_autodesc():
         scan = state["scan"]
@@ -6333,9 +6754,11 @@ def main_gui(uitest=False):
                     new_name = entry["name"]
                 else:
                     new_name = old_name
-            new_desc = (entry.get("desc") or entry.get("voice") or "").strip()
+            new_desc = clean_description(entry.get("desc") or entry.get("voice") or "")
             name_changed = bool(new_name and new_name != old_name)
-            desc_changed = bool(new_desc and new_desc != (it.get("desc") or ""))
+            desc_changed = bool(
+                new_desc and (new_desc != (it.get("desc") or "")
+                              or it.get("desc_was_prefixed")))
             if scan["mode"] == "folder":
                 # 目录包只能写 .names.json，描述没有地方落盘
                 if not name_changed:
@@ -6426,10 +6849,10 @@ def main_gui(uitest=False):
         try:
             rows = suggest_sample_descriptions(scan, folder)
         except Exception as ex:
-            busy.destroy()
+            safe_close_dialog(busy)
             messagebox.showerror(APP_TITLE, "分析失败：%s" % ex)
             return
-        busy.destroy()
+        safe_close_dialog(busy)
         if not rows:
             messagebox.showinfo(
                 APP_TITLE,
@@ -6438,6 +6861,7 @@ def main_gui(uitest=False):
             return
         dlg = tk.Toplevel(root)
         dlg.title("按试听补描述 - 试听测量结果")
+        dlg.transient(root)
         fit_dialog(dlg, 720, 420, root)
         tv2 = ttk.Treeview(dlg, columns=("code", "name", "f0", "rate", "guess", "note"),
                            show="headings")
@@ -6467,13 +6891,13 @@ def main_gui(uitest=False):
                 messagebox.showerror(APP_TITLE, "写入失败：%s" % ex, parent=dlg)
                 return
             append_log("按试听补描述：%d 个音色" % len(done), "ok")
-            dlg.destroy()
+            safe_close_dialog(dlg)
             load_pack(scan["path"])
 
         bar = ttk.Frame(dlg, padding=(12, 6, 12, 10))
         bar.pack(fill="x")
         ttk.Button(bar, text="写入这些建议", command=apply_now).pack(side="left")
-        ttk.Button(bar, text="关闭", command=dlg.destroy).pack(side="right")
+        ttk.Button(bar, text="关闭", command=lambda: safe_close_dialog(dlg)).pack(side="right")
 
     def do_check():
         scan = state["scan"]
@@ -6510,7 +6934,7 @@ def main_gui(uitest=False):
         btns.pack(fill="x")
         fix_btn = ttk.Button(btns, text="一键修复（另存新包）", state="disabled", width=20)
         fix_btn.pack(side="right")
-        ttk.Button(btns, text="关闭", command=dlg.destroy).pack(side="right", padx=6)
+        ttk.Button(btns, text="关闭", command=lambda: safe_close_dialog(dlg)).pack(side="right", padx=6)
         ttk.Button(btns, text="重新体检", command=lambda: run()).pack(side="right", padx=6)
         result = {}
 
@@ -6527,6 +6951,11 @@ def main_gui(uitest=False):
             th.start()
 
             def poll():
+                try:
+                    if not dlg.winfo_exists():
+                        return
+                except Exception:
+                    return
                 if th.is_alive():
                     dlg.after(150, poll)
                     return
@@ -6553,7 +6982,7 @@ def main_gui(uitest=False):
                 d["errors"], d["warns"], d["fixable"]), "title")
             if d["errors"] == 0 and d["warns"] == 0:
                 txt.insert("end", "结论：包本身没问题，导不进更可能是 App 端原因——"
-                                   "存储权限没给、同名包冲突、或这个 App 版本不认包里的引擎。\n", "info")
+                                   "存储权限没给、同名包冲突、或这个 App 版本不认包里的标签页。\n", "info")
             elif d["errors"]:
                 txt.insert("end", "结论：标 ✖ 的基本就是导不进去的原因；能自动修的可以点右下角"
                                    "「一键修复」，会另存一个新包，不动原包。\n", "info")
@@ -6604,7 +7033,7 @@ def main_gui(uitest=False):
                 log("修复完成：%s" % r["dst"])
                 if messagebox.askyesno(APP_TITLE, "修复后的包：\n%s\n\n现在载入它看看吗？" % r["dst"]):
                     load_pack(r["dst"])
-                    dlg.destroy()
+                    safe_close_dialog(dlg)
 
             run_task(lambda: repair_pack(path, dst), done)
 
@@ -6623,14 +7052,14 @@ def main_gui(uitest=False):
     def do_batch_fields():
         scan = state["scan"]
         if not scan or scan["mode"] != "config":
-            messagebox.showinfo(APP_TITLE, "批量改字段用在有 config.yaml 的语音包上。")
+            messagebox.showinfo(APP_TITLE, "批量改音色信息用在有 config.yaml 的语音包上。")
             return
         items = selected_items()
         if not items:
             messagebox.showinfo(APP_TITLE, "先勾选要改的音色（列表最左边的「选」列）。")
             return
         dlg = tk.Toplevel(root)
-        dlg.title("批量改字段 · 已勾选 %d 个音色" % len(items))
+        dlg.title("批量改音色信息 · 已勾选 %d 个音色" % len(items))
         dlg.transient(root)
         dlg.grab_set()
         dlg.resizable(False, False)
@@ -6639,9 +7068,11 @@ def main_gui(uitest=False):
         f.columnconfigure(1, weight=1)
         f.columnconfigure(3, weight=1)
         hint = {"foreground": "#888", "font": ("Microsoft YaHei UI", 9)}
-        ttk.Label(f, text="留空 / 选「不改」的字段保持原样；只写勾选的音色。",
+        ttk.Label(f, text="留空 / 选「不改」的字段保持原样；只写勾选的音色。名称和描述可前加、后加或替换。",
                   **hint).grid(row=0, column=0, columnspan=4, sticky="w", pady=(0, 6))
 
+        name_mode = tk.StringVar(value="不改")
+        name_text = tk.StringVar()
         desc_mode = tk.StringVar(value="不改")
         desc_text = tk.StringVar()
         gender_v = tk.StringVar(value="不改")
@@ -6652,39 +7083,46 @@ def main_gui(uitest=False):
         pitch_v = tk.StringVar(value="不改")
         rate_v = tk.StringVar(value="不改")
 
-        ttk.Label(f, text="描述").grid(row=1, column=0, sticky="w", pady=4)
-        ttk.Combobox(f, textvariable=desc_mode, width=9, state="readonly",
+        ttk.Label(f, text="音色名").grid(row=1, column=0, sticky="w", pady=4)
+        ttk.Combobox(f, textvariable=name_mode, width=9, state="readonly",
                      values=("不改", "前面加", "后面加", "替换为")).grid(
             row=1, column=1, sticky="w", padx=(0, 8))
-        ttk.Entry(f, textvariable=desc_text, width=30).grid(
+        ttk.Entry(f, textvariable=name_text, width=30).grid(
             row=1, column=2, columnspan=2, sticky="we")
 
-        ttk.Label(f, text="性别").grid(row=2, column=0, sticky="w", pady=4)
+        ttk.Label(f, text="描述").grid(row=2, column=0, sticky="w", pady=4)
+        ttk.Combobox(f, textvariable=desc_mode, width=9, state="readonly",
+                     values=("不改", "前面加", "后面加", "替换为")).grid(
+            row=2, column=1, sticky="w", padx=(0, 8))
+        ttk.Entry(f, textvariable=desc_text, width=30).grid(
+            row=2, column=2, columnspan=2, sticky="we")
+
+        ttk.Label(f, text="性别").grid(row=3, column=0, sticky="w", pady=4)
         ttk.Combobox(f, textvariable=gender_v, width=9, state="readonly",
-                     values=("不改", "女性", "男性")).grid(row=2, column=1, sticky="w", padx=(0, 8))
-        ttk.Label(f, text="类型").grid(row=2, column=2, sticky="w", padx=(8, 4))
+                     values=("不改", "女性", "男性")).grid(row=3, column=1, sticky="w", padx=(0, 8))
+        ttk.Label(f, text="类型").grid(row=3, column=2, sticky="w", padx=(8, 4))
         ttk.Combobox(f, textvariable=type_v, width=9, state="readonly",
-                     values=("不改", "离线", "在线", "其它")).grid(row=2, column=3, sticky="w")
+                     values=("不改", "离线", "在线", "其它")).grid(row=3, column=3, sticky="w")
 
-        ttk.Label(f, text="语言").grid(row=3, column=0, sticky="w", pady=4)
+        ttk.Label(f, text="语言").grid(row=4, column=0, sticky="w", pady=4)
         ttk.Combobox(f, textvariable=locale_v, width=9,
-                     values=("不改",) + LOCALE_OPTS).grid(row=3, column=1, sticky="w", padx=(0, 8))
-        ttk.Label(f, text="采样率").grid(row=3, column=2, sticky="w", padx=(8, 4))
+                     values=("不改",) + LOCALE_OPTS).grid(row=4, column=1, sticky="w", padx=(0, 8))
+        ttk.Label(f, text="采样率").grid(row=4, column=2, sticky="w", padx=(8, 4))
         ttk.Combobox(f, textvariable=rate_v, width=9, state="readonly",
-                     values=("不改",) + RATE_OPTS).grid(row=3, column=3, sticky="w")
+                     values=("不改",) + RATE_OPTS).grid(row=4, column=3, sticky="w")
 
-        ttk.Label(f, text="语速").grid(row=4, column=0, sticky="w", pady=4)
+        ttk.Label(f, text="语速").grid(row=5, column=0, sticky="w", pady=4)
         ttk.Combobox(f, textvariable=speed_v, width=12, state="normal",
                      values=("不改",) + SPEED_PRESETS).grid(
-            row=4, column=1, sticky="w", padx=(0, 8))
-        ttk.Label(f, text="音量").grid(row=4, column=2, sticky="w", padx=(8, 4))
-        ttk.Entry(f, textvariable=volume_v, width=12).grid(row=4, column=3, sticky="w")
-        ttk.Label(f, text="音调").grid(row=5, column=0, sticky="w", pady=4)
+            row=5, column=1, sticky="w", padx=(0, 8))
+        ttk.Label(f, text="音量").grid(row=5, column=2, sticky="w", padx=(8, 4))
+        ttk.Entry(f, textvariable=volume_v, width=12).grid(row=5, column=3, sticky="w")
+        ttk.Label(f, text="音调").grid(row=6, column=0, sticky="w", pady=4)
         ttk.Combobox(f, textvariable=pitch_v, width=12, state="normal",
                      values=("不改",) + PITCH_PRESETS).grid(
-            row=5, column=1, sticky="w", padx=(0, 8))
-        ttk.Label(f, text="例：语速 1.0 / 音量 2.0 / 音调 1.0", **hint).grid(
-            row=5, column=2, columnspan=2, sticky="w")
+            row=6, column=1, sticky="w", padx=(0, 8))
+        ttk.Label(f, text="例：语速 1.0 / 音量 2.0 / 音调 1.0；名称前加「【豆包AI】」可快速分组",
+                  **hint).grid(row=6, column=2, columnspan=2, sticky="w")
 
         def confirm():
             def num(v, label):
@@ -6717,7 +7155,28 @@ def main_gui(uitest=False):
             if desc_mode.get() != "不改" and desc_mode.get() != "替换为" and not text:
                 messagebox.showwarning(APP_TITLE, "描述要填要加的文字。", parent=dlg)
                 return
-            if not changes and desc_mode.get() == "不改":
+            name_text_v = name_text.get().strip()
+            if name_mode.get() != "不改" and not name_text_v:
+                messagebox.showwarning(APP_TITLE, "音色名要填要加的文字。", parent=dlg)
+                return
+            if name_mode.get() == "不改" and name_text_v:
+                messagebox.showwarning(
+                    APP_TITLE, "音色名填了文字，但右边模式还是「不改」。\n\n"
+                               "请选「前面加 / 后面加 / 替换为」，否则这段文字不会写入。",
+                    parent=dlg)
+                return
+            if desc_mode.get() == "不改" and text:
+                messagebox.showwarning(
+                    APP_TITLE, "描述填了文字，但右边模式还是「不改」。\n\n"
+                               "请选「前面加 / 后面加 / 替换为」，否则这段文字不会写入。",
+                    parent=dlg)
+                return
+            field_keys = list(changes)
+            if desc_mode.get() != "不改":
+                field_keys.append("desc")
+            if name_mode.get() != "不改":
+                field_keys.append("name")
+            if not field_keys:
                 messagebox.showinfo(APP_TITLE, "没有要改的字段。", parent=dlg)
                 return
 
@@ -6727,13 +7186,9 @@ def main_gui(uitest=False):
                     continue
                 ch = dict(changes)
                 if desc_mode.get() != "不改":
-                    old = it.get("desc") or ""
-                    if desc_mode.get() == "前面加":
-                        ch["desc"] = text + old
-                    elif desc_mode.get() == "后面加":
-                        ch["desc"] = old + text
-                    else:
-                        ch["desc"] = text
+                    ch["desc"] = apply_text_mode(it.get("desc") or "", desc_mode.get(), text)
+                if name_mode.get() != "不改":
+                    ch["name"] = apply_text_mode(it.get("name") or "", name_mode.get(), name_text_v)
                 if ch:
                     edits.append((it["engine"], it["code"], ch))
             if not edits:
@@ -6741,25 +7196,25 @@ def main_gui(uitest=False):
                 return
             if not messagebox.askyesno(
                     APP_TITLE, "将修改 %d 个音色的 %d 个字段：\n%s\n\n写入前会备份 .bak，继续？" % (
-                        len(edits), len(changes) + (0 if desc_mode.get() == "不改" else 1),
-                        "、".join(sorted(set(list(changes) + ([] if desc_mode.get() == "不改" else ["desc"]))))),
+                        len(edits), len(set(field_keys)),
+                        "、".join(sorted(set(field_keys)))),
                     parent=dlg):
                 return
-            dlg.destroy()
+            safe_close_dialog(dlg)
             path = scan["path"]
 
             def job():
                 backup_file(path)
                 r = batch_update_speakers(path, edits)
-                log("批量改字段：%d 个音色、%d 处" % (len(r["items"]), r["fields"]))
+                log("批量改音色信息：%d 个音色、%d 处" % (len(r["items"]), r["fields"]))
                 reload_after_change(path)
 
             run_async(job)
 
         bar = ttk.Frame(f)
-        bar.grid(row=6, column=0, columnspan=4, sticky="e", pady=(16, 0))
+        bar.grid(row=7, column=0, columnspan=4, sticky="e", pady=(16, 0))
         ttk.Button(bar, text="确认修改", command=confirm).pack(side="right", padx=(8, 0))
-        ttk.Button(bar, text="取消", command=dlg.destroy).pack(side="right")
+        ttk.Button(bar, text="取消", command=lambda: safe_close_dialog(dlg)).pack(side="right")
         dlg.update_idletasks()
         fit_dialog(dlg, dlg.winfo_reqwidth(), dlg.winfo_reqheight(), root)
 
@@ -6767,15 +7222,14 @@ def main_gui(uitest=False):
         if state["running"]:
             messagebox.showinfo(APP_TITLE, "正在处理中，请稍候…")
             return
-        initdir = state.get("outdir") or (
-            os.path.dirname(state["path"]) if state.get("path") else os.getcwd())
+        log("多选合并成一个包：按住 Ctrl 多选 2 个以上 zip → 看预览 → 选保存位置。")
         test_paths = os.environ.get("MULTITTS_MERGE_TEST_PATHS") or ""
         if test_paths:
             paths = [p for p in test_paths.split(";") if p]
         else:
             paths = filedialog.askopenfilenames(
-                title="选择要合并的语音包（至少 2 个，可多选）",
-                initialdir=initdir,
+                title="多选合并成一个包 · 第 1 步：按住 Ctrl 选中 2 个以上 zip，再点「打开」",
+                initialdir=merge_start_dir(state),
                 filetypes=[("MultiTTS 语音包", "*.zip"), ("所有文件", "*.*")])
         paths = list(paths or ())
         if not paths:
@@ -6783,6 +7237,13 @@ def main_gui(uitest=False):
         if len(paths) < 2:
             messagebox.showinfo(APP_TITLE, "至少选择 2 个语音包才能合并。")
             return
+        try:
+            merge_dir = os.path.dirname(os.path.abspath(paths[0]))
+            if os.path.isdir(merge_dir):
+                state["merge_dir"] = merge_dir
+                persist_settings()
+        except Exception:
+            pass
 
         state["running"] = True
         set_busy(True, "正在扫描 %d 个包…" % len(paths))
@@ -6807,24 +7268,27 @@ def main_gui(uitest=False):
 
         def show_preview(plan):
             dlg = tk.Toplevel(root)
-            dlg.title("合并预览 · %d 个包 / %d 个音色" % (len(plan["packs"]), len(plan["items"])))
-            dlg.geometry("980x540")
-            dlg.minsize(820, 460)
+            dlg.title("第 2 步 · 合并预览 · %d 个包 / %d 个音色" % (
+                len(plan["packs"]), len(plan["items"])))
+            dlg.geometry("1120x600")
+            dlg.minsize(900, 500)
             dlg.transient(root)
             dlg.grab_set()
 
             info = ttk.Frame(dlg, padding=(12, 10))
             info.pack(fill="x")
-            ttk.Label(info, text="合并规则：按引擎代码合并；同引擎同代号自动加 _2/_3；头像随代号重命名。",
-                      foreground="#555").pack(anchor="w")
+            ttk.Label(info, text="第 2 步（共 3 步）：已选 %d 个包，检查下面的预览；确认包数、音色数、标签名无误，再进入第 3 步。" % len(plan["packs"]),
+                      font=("Microsoft YaHei UI", 10, "bold")).pack(anchor="w")
+            ttk.Label(info, text="合并规则：按内部代码合并；同代码同代号自动加 _2/_3；头像随代号重命名。",
+                      foreground="#555").pack(anchor="w", pady=(4, 0))
             labels = "、".join("%s=%s" % (k, v) for k, v in plan["engine_labels"].items())
-            ttk.Label(info, text="引擎标签：%s" % (labels or "（无）"),
+            ttk.Label(info, text="标签名：%s" % (labels or "（无）"),
                       wraplength=930, justify="left").pack(anchor="w", pady=(3, 0))
 
             cols = ("pack", "engines", "items", "renames", "note")
             tree = ttk.Treeview(dlg, columns=cols, show="headings", height=min(10, max(3, len(plan["packs"]))))
             for col, title, width, anchor in (
-                    ("pack", "包", 330, "w"), ("engines", "引擎", 180, "w"),
+                    ("pack", "包", 330, "w"), ("engines", "内部代码", 180, "w"),
                     ("items", "音色", 70, "center"), ("renames", "重名改名", 90, "center"),
                     ("note", "备注", 250, "w")):
                 tree.heading(col, text=title)
@@ -6844,7 +7308,7 @@ def main_gui(uitest=False):
                 msg.append("重名代号 %d 个，已自动改名（例：%s）" % (len(plan["code_renames"]), sample))
             if plan["label_conflicts"]:
                 for c in plan["label_conflicts"]:
-                    msg.append("同一引擎「%s」有多个标签：%s；合并后保留「%s」"
+                    msg.append("同一内部代码「%s」有多个标签：%s；合并后保留「%s」"
                                % (c["engine"], " / ".join(c["labels"]), c["keep"]))
             if plan["warnings"]:
                 msg.extend(plan["warnings"])
@@ -6858,29 +7322,34 @@ def main_gui(uitest=False):
 
             bar = ttk.Frame(dlg, padding=(12, 6, 12, 12))
             bar.pack(fill="x", side="bottom")
-            go = ttk.Button(bar, text="选择输出并合并…")
-            go.pack(side="right", padx=(8, 0))
-            ttk.Button(bar, text="取消", command=lambda: (dlg.grab_release(), dlg.destroy())).pack(side="right")
+            bar.columnconfigure(0, weight=1)
+            ttk.Label(bar, text="第 3 步（共 3 步）：点右边按钮，选择新包的保存位置。",
+                      foreground="#555").grid(row=0, column=0, sticky="w")
+            go = ttk.Button(bar, text="输出并合并…")
+            go.grid(row=0, column=2, padx=(8, 24))
+            cancel = ttk.Button(bar, text="取消",
+                                command=lambda: (dlg.grab_release(), safe_close_dialog(dlg)))
+            cancel.grid(row=0, column=1, padx=(12, 0))
             if plan["errors"]:
                 go.config(state="disabled")
 
             def finish_merge(result):
-                log("合并完成：%s（%d 个音色 / %d 个引擎）"
+                log("合并完成：%s（%d 个音色 / %d 个标签）"
                     % (os.path.basename(result["output"]), result["items"], len(result["engines"])))
                 extra = []
                 if result["code_renames"]:
                     extra.append("重名代号改名 %d 个" % len(result["code_renames"]))
                 if result["label_conflicts"]:
-                    extra.append("同引擎标签冲突 %d 处（已按预览保留）" % len(result["label_conflicts"]))
+                    extra.append("同标签冲突 %d 处（已按预览保留）" % len(result["label_conflicts"]))
                 if not os.environ.get("MULTITTS_TEST_NOMSG"):
                     messagebox.showinfo(
                         APP_TITLE,
-                        "合并完成：\n%s\n\n%d 个音色 / %d 个引擎\n%s"
+                        "合并完成：\n%s\n\n%d 个音色 / %d 个标签\n原包没有改动。\n%s"
                         % (result["output"], result["items"], len(result["engines"]),
                            ("\n" + "；".join(extra)) if extra else ""))
                 try:
                     dlg.grab_release()
-                    dlg.destroy()
+                    safe_close_dialog(dlg)
                 except Exception:
                     pass
                 try:
@@ -6889,12 +7358,12 @@ def main_gui(uitest=False):
                     messagebox.showwarning(APP_TITLE, "合并包已生成，但自动载入失败：%s" % ex)
 
             def start_merge():
-                outdir = state.get("outdir") or os.path.dirname(plan["paths"][0])
+                outdir = merge_start_dir(state) or os.path.dirname(plan["paths"][0])
                 initial = "合并语音包_%s.zip" % time.strftime("%Y%m%d_%H%M")
                 dst = os.environ.get("MULTITTS_MERGE_OUT") or ""
                 if not dst:
                     dst = filedialog.asksaveasfilename(
-                        parent=dlg, title="保存合并后的语音包",
+                        parent=dlg, title="第 3 步：给合并后的新包起名并保存",
                         initialdir=outdir, initialfile=initial,
                         defaultextension=".zip",
                         filetypes=[("MultiTTS 语音包", "*.zip")])
@@ -7087,7 +7556,7 @@ def main_gui(uitest=False):
                     APP_TITLE, "把这张头像写给 %d 个勾选的音色？\n来源：%s / %s" % (
                         len(targets), c["pack"], c.get("owner") or c["base"]), parent=dlg):
                 return
-            dlg.destroy()
+            safe_close_dialog(dlg)
             path = scan["path"]
             pairs = [(t, payload, ext) for t in targets]
 
@@ -7111,7 +7580,7 @@ def main_gui(uitest=False):
             save_avatar_ignore(root_dir, data)
             clear_avatar_pool_cache()
             messagebox.showinfo(APP_TITLE, "已拉黑这张，之后自动配图不会再选它。", parent=dlg)
-            dlg.destroy()
+            safe_close_dialog(dlg)
             do_gallery()
 
         def block_pack():
@@ -7125,7 +7594,7 @@ def main_gui(uitest=False):
             data["packs"].append(c["pack"])
             save_avatar_ignore(root_dir, data)
             clear_avatar_pool_cache()
-            dlg.destroy()
+            safe_close_dialog(dlg)
             do_gallery()
 
         def clear_ignore():
@@ -7133,11 +7602,11 @@ def main_gui(uitest=False):
                 return
             save_avatar_ignore(root_dir, {"items": [], "packs": []})
             clear_avatar_pool_cache()
-            dlg.destroy()
+            safe_close_dialog(dlg)
             do_gallery()
 
         ttk.Button(bar, text="给勾选音色用这张", command=assign).pack(side="right", padx=(6, 0))
-        ttk.Button(bar, text="关闭", command=dlg.destroy).pack(side="right")
+        ttk.Button(bar, text="关闭", command=lambda: safe_close_dialog(dlg)).pack(side="right")
         ttk.Button(bar, text="拉黑这张", command=block_one).pack(side="left", padx=(6, 0))
         ttk.Button(bar, text="拉黑整个包", command=block_pack).pack(side="left", padx=(6, 0))
         ttk.Button(bar, text="清空黑名单", command=clear_ignore).pack(side="left", padx=(6, 0))
@@ -7270,7 +7739,7 @@ def main_gui(uitest=False):
                 messagebox.showerror(APP_TITLE, "恢复失败：%s" % ex, parent=dlg)
                 return
             append_log("已从备份恢复：%s" % b["name"], "ok")
-            dlg.destroy()
+            safe_close_dialog(dlg)
             load_pack(path)
 
         def delete():
@@ -7291,7 +7760,7 @@ def main_gui(uitest=False):
         bar = ttk.Frame(dlg, padding=(12, 4, 12, 10))
         bar.pack(fill="x")
         ttk.Button(bar, text="恢复选中", command=restore).pack(side="right", padx=(6, 0))
-        ttk.Button(bar, text="关闭", command=dlg.destroy).pack(side="right")
+        ttk.Button(bar, text="关闭", command=lambda: safe_close_dialog(dlg)).pack(side="right")
         ttk.Button(bar, text="删除选中", command=delete).pack(side="left")
         fill()
 
@@ -7308,8 +7777,6 @@ def main_gui(uitest=False):
     b9 = ttk.Button(ops_b, text="恢复备份", command=do_restore)
     b11 = ttk.Button(ops_b, text="体检 / 修复…", command=do_check)
     b12 = ttk.Button(ops_b, text="标签管理…", command=do_engines)
-    b13 = ttk.Button(ops_b, text="自动补描述…", command=do_autodesc)
-    b14 = ttk.Button(ops_b, text="按试听补描述…", command=do_samples)
     desc_mb = ttk.Menubutton(ops_b, text="描述工具 ▾")
     dmenu = tk.Menu(desc_mb, tearoff=0)
     dmenu.add_command(label="自动补描述…", command=do_autodesc)
@@ -7317,8 +7784,8 @@ def main_gui(uitest=False):
     desc_mb["menu"] = dmenu
     mb = ttk.Menubutton(ops_a, text="批量工具 ▾")
     menu = tk.Menu(mb, tearoff=0)
-    menu.add_command(label="合并多个包…", command=do_merge_packs)
-    menu.add_command(label="批量改字段…", command=do_batch_fields)
+    menu.add_command(label="多选合并成一个包…（Ctrl 多选）", command=do_merge_packs)
+    menu.add_command(label="批量改音色信息…", command=do_batch_fields)
     menu.add_command(label="按名称库批量改中文名和描述…", command=lambda: do_name_library())
     menu.add_command(label="从素材库配头像…", command=do_gallery)
     menu.add_separator()
@@ -7326,16 +7793,15 @@ def main_gui(uitest=False):
     menu.add_command(label="修复重复代号…", command=do_fix_dups)
     menu.add_command(label="清理缺模型音色…", command=do_clean_missing)
     menu.add_separator()
-    menu.add_command(label="标签管理…", command=do_engines)
     menu.add_command(label="备份管理…", command=do_backups)
     mb["menu"] = menu
     for b in (b4, b5, b6):
         b.pack(side="left", padx=4)
-    for b in (b7, b8, b10, b9, b11):
+    for b in (b7, b8, b10, b9, b11, b12):
         b.pack(side="left", padx=4)
     desc_mb.pack(side="right", padx=(6, 0))
     mb.pack(side="right", padx=(6, 0))
-    action_buttons = [b1, b2, b3, b4, b5, b6, b7, b8, b10, b9, b11, desc_mb, mb]
+    action_buttons = [b1, b2, b3, b4, b5, b6, b7, b8, b10, b9, b11, b12, desc_mb, mb]
 
     def persist_settings():
         try:
@@ -7343,6 +7809,8 @@ def main_gui(uitest=False):
                 "output_dir": state.get("outdir") or "",
                 "avatar_root": state.get("avatar_root") or DEFAULT_AVATAR_ROOT,
                 "auto_avatar": bool(state.get("auto_avatar")),
+                "merge_dir": state.get("merge_dir") or "",
+                "keep_selected_on_search": bool(state.get("keep_selected_on_search", True)),
             })
             return True
         except Exception as ex:
@@ -7492,7 +7960,7 @@ def main_gui(uitest=False):
             append_log("名称库：自动译出 %d 个名称（只影响列表显示，未写入包；要写入用「批量工具 → 按名称库批量改中文名和描述…」）"
                        % len(state["auto_names"]))
         if scan["mode"] == "config":
-            append_log("已载入 %s：%d 个音色 / %d 个引擎（%s）" % (
+            append_log("已载入 %s：%d 个音色 / %d 个标签（%s）" % (
                 os.path.basename(p), len(scan["items"]), len(scan["engines"]),
                 ", ".join(scan["engines"])))
         elif scan["mode"] == "folder":
@@ -7520,7 +7988,11 @@ def main_gui(uitest=False):
             return "break"
 
     def select_all_visible(event=None):
-        state["selected"] = {it["key"] for it in visible_items()}
+        visible = {it["key"] for it in visible_items()}
+        if keep_sel_var.get():
+            state["selected"].update(visible)
+        else:
+            state["selected"] = visible
         refresh_tree()
         return "break"
 
@@ -7619,6 +8091,34 @@ def main_gui(uitest=False):
                     tree.selection_set(rows[0])
                     root.update()
                     print("PREVIEW:", prev_info.get("1.0", "end-1c").replace("\n", " | "))
+                if "--keeptest" in sys.argv and state["scan"] and len(state["scan"]["items"]) >= 2:
+                    kt_items = state["scan"]["items"]
+                    kt_a, kt_b = kt_items[0], kt_items[1]
+
+                    def _kt_wait():
+                        kt_end = time.time() + 0.8
+                        while time.time() < kt_end:
+                            root.update()
+                            time.sleep(0.02)
+
+                    state["selected"] = {kt_a["key"]}
+                    kw_var.set(kt_a["code"])
+                    _kt_wait()
+                    print("KEEPTEST_FIRST:", len(state["selected"]),
+                          kt_a["key"] in state["selected"])
+                    kw_var.set(kt_b["code"])
+                    _kt_wait()
+                    print("KEEPTEST_SWITCH:", len(state["selected"]),
+                          kt_a["key"] in state["selected"])
+                    keep_sel_var.set(False)
+                    set_keep_selected()
+                    kw_var.set("")
+                    _kt_wait()
+                    print("KEEPTEST_OFF:", len(state["selected"]))
+                    keep_sel_var.set(True)
+                    set_keep_selected()
+                    state["selected"] = set()
+                    refresh_tree()
                 if "--nametest" in sys.argv:
                     old_ask = messagebox.askyesno
                     messagebox.askyesno = lambda *a, **k: True
@@ -7659,6 +8159,22 @@ def main_gui(uitest=False):
                     for t in tops:
                         t.destroy()
                     root.update()
+                if "--tagtest" in sys.argv:
+                    do_engines()
+                    root.update()
+                    tops = [w for w in root.winfo_children()
+                            if isinstance(w, tk.Toplevel)
+                            and w.title().startswith("标签管理")]
+                    print("TAG_DIALOGS:", [t.title() for t in tops])
+                    if tops:
+                        def _walk(w):
+                            for c in w.winfo_children():
+                                if isinstance(c, ttk.Button):
+                                    print("TAG_BTN:", c.cget("text"))
+                                _walk(c)
+                        _walk(tops[0])
+                        tops[0].destroy()
+                    root.update()
                 if "--mergetest" in sys.argv:
                     do_merge_packs()
                     end = time.time() + 12
@@ -7667,7 +8183,7 @@ def main_gui(uitest=False):
                         root.update()
                         tops = [w for w in root.winfo_children()
                                 if isinstance(w, tk.Toplevel)
-                                and w.title().startswith("合并预览")]
+                                and "合并预览" in w.title()]
                         if tops:
                             break
                         time.sleep(0.1)
@@ -7697,7 +8213,8 @@ def main_gui(uitest=False):
                         if "--mergerun" in sys.argv:
                             def _find_button(w):
                                 for c in w.winfo_children():
-                                    if isinstance(c, ttk.Button) and "合并" in c.cget("text"):
+                                    if isinstance(c, ttk.Button) and (
+                                            "合并" in c.cget("text") or "选择输出" in c.cget("text")):
                                         return c
                                     got = _find_button(c)
                                     if got is not None:
@@ -7736,6 +8253,211 @@ def main_gui(uitest=False):
                     for t in tops2:
                         t.destroy()
                     print("DIALOG_TEST_OK")
+                if "--labeltest" in sys.argv and rows:
+                    # 回归：只改标签名、不改其它字段，点“确认”必须写回 engines.yaml
+                    first = state["scan"]["items"][0]
+                    old_label = (state["scan"].get("engine_labels") or {}).get(first["engine"], "")
+                    new_label = old_label + "_测试"
+                    tree.selection_set(rows[0])
+                    show_preview(rows[0])
+                    do_edit(rows[0])
+                    root.update()
+                    tops = [w for w in root.winfo_children() if isinstance(w, tk.Toplevel)]
+                    found = {"entry": None, "button": None}
+                    if tops:
+                        def _walk_label(w):
+                            for c in w.winfo_children():
+                                if found["entry"] is None and isinstance(c, ttk.Entry) and c.get() == old_label:
+                                    found["entry"] = c
+                                if found["button"] is None and isinstance(c, ttk.Button) and c.cget("text") == "确认":
+                                    found["button"] = c
+                                _walk_label(c)
+                        _walk_label(tops[0])
+                    print("LABELTEST_FOUND:", bool(found["entry"]), bool(found["button"]),
+                          "OLD:", old_label)
+                    if found["entry"] is not None and found["button"] is not None:
+                        found["entry"].delete(0, "end")
+                        found["entry"].insert(0, new_label)
+                        root.update()
+                        old_ask = messagebox.askyesno
+                        old_err = messagebox.showerror
+                        messagebox.askyesno = lambda *a, **k: True
+                        messagebox.showerror = lambda *a, **k: print("LABELTEST_ERR:", a[1] if len(a) > 1 else a)
+                        try:
+                            found["button"].invoke()
+                        finally:
+                            messagebox.askyesno = old_ask
+                            messagebox.showerror = old_err
+                        root.update()
+                        got = (state["scan"].get("engine_labels") or {}).get(first["engine"], "")
+                        print("LABELTEST_RESULT:", got, "OK:", got == new_label)
+                    for t in [w for w in root.winfo_children() if isinstance(w, tk.Toplevel)]:
+                        try:
+                            t.destroy()
+                        except Exception:
+                            pass
+                    root.update()
+                if "--aliastest" in sys.argv and rows:
+                    # 回归：只改备注名、不改其它字段，点“确认”必须写回 names.json
+                    target = state["scan"]["items"][0]
+                    target_key = target["key"]
+                    old_alias = (state.get("aliases") or {}).get(target_key, "")
+                    new_alias = (old_alias + "_测试") if old_alias else "测试备注"
+                    show_preview(rows[0])
+                    do_edit(rows[0])
+                    root.update()
+                    tops = [w for w in root.winfo_children() if isinstance(w, tk.Toplevel)]
+                    found = {"entry": None, "button": None}
+                    if tops:
+                        def _walk_alias(w):
+                            for c in w.winfo_children():
+                                try:
+                                    gi = c.grid_info()
+                                except Exception:
+                                    gi = {}
+                                if (found["entry"] is None and isinstance(c, ttk.Entry)
+                                        and str(gi.get("row")) == "9"
+                                        and str(gi.get("column")) == "1"):
+                                    found["entry"] = c
+                                if (found["button"] is None and isinstance(c, ttk.Button)
+                                        and c.cget("text") == "确认"):
+                                    found["button"] = c
+                                _walk_alias(c)
+                        _walk_alias(tops[0])
+                    print("ALIASTEST_FOUND:", bool(found["entry"]), bool(found["button"]),
+                          "OLD:", old_alias)
+                    if found["entry"] is not None and found["button"] is not None:
+                        found["entry"].delete(0, "end")
+                        found["entry"].insert(0, new_alias)
+                        root.update()
+                        old_ask = messagebox.askyesno
+                        old_err = messagebox.showerror
+                        messagebox.askyesno = lambda *a, **k: True
+                        messagebox.showerror = lambda *a, **k: print("ALIASTEST_ERR:", a[1] if len(a) > 1 else a)
+                        try:
+                            found["button"].invoke()
+                        finally:
+                            messagebox.askyesno = old_ask
+                            messagebox.showerror = old_err
+                        root.update()
+                        got = (state.get("aliases") or {}).get(target_key, "")
+                        print("ALIASTEST_RESULT:", got, "OK:", got == new_alias)
+                    for t in [w for w in root.winfo_children() if isinstance(w, tk.Toplevel)]:
+                        try:
+                            t.destroy()
+                        except Exception:
+                            pass
+                    root.update()
+                if "--avatartest" in sys.argv and rows:
+                    # 回归：只换头像、不改其它字段，点“确认”必须真正写进包
+                    target = state["scan"]["items"][0]
+                    before_entry = target.get("avatar_entry") or ""
+                    try:
+                        with zipfile.ZipFile(state["scan"]["path"]) as z:
+                            before_avatar = z.read(before_entry) if before_entry in z.namelist() else b""
+                    except Exception:
+                        before_avatar = b""
+                    avatar_src = os.path.join("docs", "screenshot-main-v328.png")
+                    show_preview(rows[0])
+                    do_edit(rows[0])
+                    root.update()
+                    tops = [w for w in root.winfo_children() if isinstance(w, tk.Toplevel)]
+                    found = {"pick": None, "button": None}
+                    if tops:
+                        def _walk_avatar(w):
+                            for c in w.winfo_children():
+                                if (found["pick"] is None and isinstance(c, ttk.Button)
+                                        and c.cget("text").startswith("选择头像图片")):
+                                    found["pick"] = c
+                                if (found["button"] is None and isinstance(c, ttk.Button)
+                                        and c.cget("text") == "确认"):
+                                    found["button"] = c
+                                _walk_avatar(c)
+                        _walk_avatar(tops[0])
+                    print("AVATARTEST_FOUND:", bool(found["pick"]), bool(found["button"]))
+                    if found["pick"] is not None and found["button"] is not None:
+                        old_pick = filedialog.askopenfilename
+                        old_ask = messagebox.askyesno
+                        old_err = messagebox.showerror
+                        filedialog.askopenfilename = lambda *a, **k: os.path.abspath(avatar_src)
+                        messagebox.askyesno = lambda *a, **k: True
+                        messagebox.showerror = lambda *a, **k: print("AVATARTEST_ERR:", a[1] if len(a) > 1 else a)
+                        try:
+                            found["pick"].invoke()
+                            root.update()
+                            found["button"].invoke()
+                        finally:
+                            filedialog.askopenfilename = old_pick
+                            messagebox.askyesno = old_ask
+                            messagebox.showerror = old_err
+                        root.update()
+                        target2 = next((x for x in state["scan"]["items"] if x["key"] == target["key"]), None)
+                        after_entry = (target2 or {}).get("avatar_entry") or before_entry
+                        try:
+                            with zipfile.ZipFile(state["scan"]["path"]) as z:
+                                after_avatar = z.read(after_entry) if after_entry in z.namelist() else b""
+                        except Exception:
+                            after_avatar = b""
+                        print("AVATARTEST_RESULT:", after_entry,
+                              "OK:", bool(after_avatar) and after_avatar != before_avatar)
+                    for t in [w for w in root.winfo_children() if isinstance(w, tk.Toplevel)]:
+                        try:
+                            t.destroy()
+                        except Exception:
+                            pass
+                    root.update()
+                if "--batchtest" in sys.argv and rows:
+                    # 回归：勾选第一行，批量把语速改成 1.2，确认后必须写进 config
+                    target = state["scan"]["items"][0]
+                    state["selected"] = {target["key"]}
+                    refresh_tree()
+                    root.update()
+                    do_batch_fields()
+                    root.update()
+                    tops = [w for w in root.winfo_children() if isinstance(w, tk.Toplevel)]
+                    found = {"speed": None, "button": None}
+                    if tops:
+                        def _walk_batch(w):
+                            for c in w.winfo_children():
+                                try:
+                                    gi = c.grid_info()
+                                except Exception:
+                                    gi = {}
+                                if (found["speed"] is None and isinstance(c, ttk.Combobox)
+                                        and str(gi.get("row")) == "5"
+                                        and str(gi.get("column")) == "1"):
+                                    found["speed"] = c
+                                if (found["button"] is None and isinstance(c, ttk.Button)
+                                        and c.cget("text") == "确认修改"):
+                                    found["button"] = c
+                                _walk_batch(c)
+                        _walk_batch(tops[-1])
+                    print("BATCHTEST_FOUND:", bool(found["speed"]), bool(found["button"]))
+                    if found["speed"] is not None and found["button"] is not None:
+                        found["speed"].set("1.2")
+                        old_ask = messagebox.askyesno
+                        old_err = messagebox.showerror
+                        messagebox.askyesno = lambda *a, **k: True
+                        messagebox.showerror = lambda *a, **k: print("BATCHTEST_ERR:", a[1] if len(a) > 1 else a)
+                        try:
+                            found["button"].invoke()
+                        finally:
+                            messagebox.askyesno = old_ask
+                            messagebox.showerror = old_err
+                        deadline = time.time() + 10
+                        while state.get("running") and time.time() < deadline:
+                            root.update()
+                            time.sleep(0.05)
+                        root.update()
+                        got = next((x for x in state["scan"]["items"]
+                                    if x["key"] == target["key"]), {})
+                        print("BATCHTEST_RESULT:", got.get("speed"), "OK:", got.get("speed") == "1.2")
+                    for t in [w for w in root.winfo_children() if isinstance(w, tk.Toplevel)]:
+                        try:
+                            t.destroy()
+                        except Exception:
+                            pass
+                    root.update()
                 if "--dlgshot" in sys.argv and rows:
                     idx = 0
                     if "--row" in sys.argv:
@@ -7780,9 +8502,15 @@ def main_gui(uitest=False):
                     tops = [w for w in root.winfo_children() if isinstance(w, tk.Toplevel)]
                     if tops:
                         t = tops[-1]
+                        t.lift()
+                        try:
+                            t.attributes("-topmost", True)
+                            t.focus_force()
+                        except Exception:
+                            pass
                         t.update_idletasks()
                         t.update()
-                        time.sleep(0.3)
+                        time.sleep(0.4)
                         t.update()
                         out = sys.argv[sys.argv.index("--engshot") + 1]
                         try:

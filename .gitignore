@@ -28,4 +28,4 @@ settings.json
 
 # 只保留发布版 exe
 dist/*
-!dist/MultiTTS-Pack-Manager-v3.21.exe
+!dist/MultiTTS-Pack-Manager-v3.32.exe

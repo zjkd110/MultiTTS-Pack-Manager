@@ -274,6 +274,13 @@ def _s(value):
     return unicodedata.normalize("NFKC", str(value or "")).strip()
 
 
+def clean_description(value):
+    """去掉名称库里「豆包App；」这类平台前缀，只保留音色/风格描述。"""
+    s = _s(value)
+    s = re.sub(r"^\s*豆包\s*App\s*[；;]\s*", "", s, flags=re.IGNORECASE)
+    return s.strip()
+
+
 def _has_cjk(value):
     return any("\u4e00" <= ch <= "\u9fff" for ch in value or "")
 
@@ -349,7 +356,7 @@ class NameLibrary:
             cn = parts[2]
             code = parts[3] if len(parts) > 3 else ""
             voice = parts[4] if len(parts) > 4 else ""
-            desc = parts[5] if len(parts) > 5 else ""
+            desc = clean_description(parts[5]) if len(parts) > 5 else ""
             if not key or not cn:
                 continue
             entry = {"platform": platform, "key": key, "name": cn, "code": code,
