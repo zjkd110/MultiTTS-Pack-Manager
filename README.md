@@ -2,7 +2,7 @@
 
 面向 MultiTTS / BDeTTS 离线语音包的 Windows 桌面管理工具：不用解开 zip，就能查看音色、改名称/描述/代号、换头像、体检修复、拆分合并、批量转中文名。
 
-![界面截图](docs/screenshot-main-v328.png)
+![界面截图](docs/screenshot-v332.png)
 
 ## 功能
 
